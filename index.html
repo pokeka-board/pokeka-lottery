@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポケカ抽選ボード｜無料抽選だけを、締切順に</title>
+<meta name="description" content="ポケモンカード等の無料抽選だけを集約。商品状態・応募資格をタグで確認して、応募状況まで管理できるボード。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#10131a; --panel:#171b26; --panel2:#1e2434; --line:#2a3042; --text:#e8eaf0; --sub:#9aa3b5; --accent:#ffb02e; --red:#ff5d5d; --green:#3ecf8e; --blue:#4da3ff; }
+  body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: var(--bg); color: var(--text); padding: 12px; max-width: 1200px; margin: 0 auto; }
+  header h1 { font-size: 20px; }
+  header .tagline { color: var(--sub); font-size: 13px; margin: 4px 0 2px; }
+  header .updated { color: var(--sub); font-size: 12px; margin-bottom: 10px; }
+  .policy { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--sub); line-height: 1.7; margin-bottom: 12px; }
+  .policy b { color: var(--text); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .controls input[type="search"], .controls select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+  .controls input[type="search"] { flex: 1 1 180px; }
+  .controls label.check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); padding: 4px 2px; }
+  .viewtabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .viewtabs button, .colhead .cnt { font: inherit; }
+  .viewtabs button { background: var(--panel2); color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; font-size: 14px; cursor: pointer; }
+  .viewtabs button.on { background: var(--accent); color: #1a1206; border-color: var(--accent); font-weight: 700; }
+  .summary { font-size: 13px; color: var(--sub); margin-bottom: 10px; }
+  .summary b { color: var(--accent); font-size: 16px; }
+  /* board */
+  .board { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; }
+  .col { flex: 0 0 270px; max-width: 82vw; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; scroll-snap-align: start; min-height: 120px; }
+  .colhead { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .colhead .cnt { background: var(--panel2); border-radius: 999px; padding: 1px 9px; font-size: 12px; color: var(--sub); }
+  .empty { color: var(--sub); font-size: 12px; text-align: center; padding: 14px 0; }
+  /* card */
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
+  .card .store { font-size: 12px; color: var(--sub); }
+  .card .title { font-size: 14px; font-weight: 700; line-height: 1.45; margin: 2px 0 4px; }
+  .card .price { font-size: 13px; color: var(--accent); font-weight: 700; }
+  .card .dl { font-size: 12px; margin-top: 4px; }
+  .dl.today { color: var(--red); font-weight: 700; }
+  .dl.soon { color: var(--accent); font-weight: 700; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .tag { font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; color: var(--sub); }
+  .tag.warn { color: var(--red); border-color: var(--red); }
+  .tag.good { color: var(--green); border-color: var(--green); }
+  .card .moves { display: flex; gap: 6px; margin-top: 8px; }
+  .card .moves button { flex: 1; font-size: 12px; padding: 6px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+  .card .moves button.primary { background: var(--accent); color: #1a1206; border-color: var(--accent); font-weight: 700; }
+  /* list view */
+  .list .card { cursor: pointer; }
+  /* detail */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; z-index: 50; }
+  .overlay.open { display: block; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; background: var(--panel); border-radius: 16px 16px 0 0; padding: 18px 16px 24px; max-width: 720px; margin: 0 auto; }
+  .sheet h2 { font-size: 17px; line-height: 1.5; margin: 2px 0 6px; }
+  .sheet .row { display: flex; gap: 8px; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .sheet .row .k { flex: 0 0 92px; color: var(--sub); }
+  .sheet .row .v { flex: 1; line-height: 1.55; }
+  .sheet .apply { display: block; text-align: center; background: var(--accent); color: #1a1206; font-weight: 700; border-radius: 10px; padding: 13px; margin: 14px 0 8px; text-decoration: none; font-size: 15px; }
+  .sheet .src { font-size: 12px; color: var(--sub); word-break: break-all; }
+  .sheet .src a { color: var(--blue); }
+  .sheet .statusbtns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .sheet .statusbtns button { font-size: 13px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); cursor: pointer; }
+  .sheet .statusbtns button.on { background: var(--accent); color: #1a1206; border-color: var(--accent); font-weight: 700; }
+  .closebtn { float: right; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  footer { color: var(--sub); font-size: 12px; line-height: 1.8; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎴 ポケカ抽選ボード</h1>
+  <p class="tagline">無料で応募できる抽選だけを集約。商品状態と応募資格をタグで確認して、自分の応募状況まで管理できます。</p>
+  <p class="updated" id="updatedAt"></p>
+</header>
+
+<div class="policy">
+  <b>掲載ポリシー：</b>掲載するのは<b>応募が無料</b>の抽選のみです。参加費・課金や、応募資格として購入額・購入履歴が必須の抽選は掲載しません（当選後の商品購入は通常の販売として扱います）。情報は一次情報（公式ページ・応募ページ）で確認し、確認日時と出典を各抽選に表示します。<b>締切・条件は応募前に各店で最終確認をしてください。</b>
+</div>
+
+<div class="controls">
+  <input type="search" id="q" placeholder="店名・商品名で検索">
+  <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
+  <select id="fPlatform"><option value="">応募先：すべて</option></select>
+  <select id="fShrink">
+    <option value="">シュリンク：すべて</option>
+    <option value="そのまま">そのまま（外さない）</option>
+    <option value="破く">破く・開封あり</option>
+    <option value="不明">不明</option>
+  </select>
+  <label class="check"><input type="checkbox" id="fFree"> 応募条件なしのみ</label>
+  <label class="check"><input type="checkbox" id="fToday"> 本日締切のみ</label>
+</div>
+
+<div class="viewtabs">
+  <button id="tabBoard" class="on">📋 ボード（応募管理）</button>
+  <button id="tabList">📅 一覧（締切順）</button>
+</div>
+
+<p class="summary" id="summary"></p>
+
+<main>
+  <div class="board" id="board"></div>
+  <div class="list hidden" id="list"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<footer>
+  <p>本サイトは非公式の情報集約ページです。各抽選の内容・条件は主催者の公式発表が正本であり、本サイトの情報と異なる場合は公式が優先します。締切・条件は応募前に各店で最終確認をしてください。</p>
+  <p>応募状況はお使いの端末内にのみ保存されます（サーバーには送信されません）。</p>
+  <div style="margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px">
+    <p style="color:var(--text);font-size:13px;font-weight:700;margin-bottom:6px">📥 状態データの取り込み・バックアップ（メール連携用）</p>
+    <p>AIがメールから作成した状態データ（JSON）を貼り付けるか、ファイルを選んで取り込めます。確実に照合できたものだけが自動で反映され、曖昧なものは下の確認リストで個別に選べます。同じメールのデータは二重に取り込まれません。</p>
+    <textarea id="impText" rows="4" placeholder='{"version":1,"updates":[ ... ]}' style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;margin:8px 0"></textarea>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <input type="file" id="impFile" accept=".json,application/json" style="font-size:12px">
+      <button id="impBtn" style="background:var(--accent);color:#1a1206;border:none;font-weight:700;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer">取り込む</button>
+      <button id="expBtn" style="background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer">状態を書き出す（バックアップ）</button>
+    </div>
+    <div id="impResult" style="margin-top:8px"></div>
+    <div id="impAmb"></div>
+  </div>
+</footer>
+
+<script>
+const LS_KEY = 'pkb_status_v1';
+const TS_KEY = 'pkb_status_ts_v1';      // 抽選ID -> 状態の最終更新日時（ISO）
+const IMP_KEY = 'pkb_imported_v1';      // 取り込み済みメール "provider:message_id" の一覧
+const HIST_KEY = 'pkb_history_v1';      // 取り込み履歴
+// 状態定義：skipped（見送り）と lost（落選）は新規データから分離。
+// closed は旧データ専用の値として保持し、勝手に skipped と断定しない（表示は「見送り・落選」にまとめる）。
+const STATUSES = [
+  { id:'undecided', label:'未判断' },
+  { id:'applied',   label:'応募済み' },
+  { id:'waiting',   label:'当選発表待ち' },
+  { id:'won',       label:'当選・購入期限' },
+  { id:'skipped',   label:'見送り' },
+  { id:'lost',      label:'落選' },
+  { id:'closed',    label:'見送り・落選（移行前の記録）' },
+];
+const COLUMNS = [
+  { id:'undecided', label:'未判断', members:['undecided'] },
+  { id:'applied',   label:'応募済み', members:['applied'] },
+  { id:'waiting',   label:'当選発表待ち', members:['waiting'] },
+  { id:'won',       label:'当選・購入期限', members:['won'] },
+  { id:'closed',    label:'見送り・落選', members:['skipped','lost','closed'] },
+];
+const FLOW = { undecided:{next:'applied', nextLabel:'応募済みにする'}, applied:{next:'waiting', nextLabel:'発表待ちへ'}, waiting:{next:'won', nextLabel:'当選した'} };
+const RANK = { undecided:0, applied:1, waiting:2, won:3, lost:3, skipped:3, closed:3 };
+let items = [], statusMap = {}, tsMap = {}, importedList = [], historyList = [];
+try { statusMap = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch(e) { statusMap = {}; }
+try { tsMap = JSON.parse(localStorage.getItem(TS_KEY) || '{}'); } catch(e) { tsMap = {}; }
+try { importedList = JSON.parse(localStorage.getItem(IMP_KEY) || '[]'); } catch(e) { importedList = []; }
+try { historyList = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch(e) { historyList = []; }
+
+// 全キーをまとめて書き込む。途中で失敗したら書き込み前の状態に戻す（既存データを失わないため）。
+function persistAll(){
+  const keys = [LS_KEY, TS_KEY, IMP_KEY, HIST_KEY];
+  const before = keys.map(k => localStorage.getItem(k));
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(statusMap));
+    localStorage.setItem(TS_KEY, JSON.stringify(tsMap));
+    localStorage.setItem(IMP_KEY, JSON.stringify(importedList));
+    localStorage.setItem(HIST_KEY, JSON.stringify(historyList));
+    return true;
+  } catch(e) {
+    keys.forEach((k, i) => { try { if (before[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, before[i]); } catch(_){} });
+    return false;
+  }
+}
+function statusOf(it){ return statusMap[it.id] || 'undecided'; }
+function setStatus(id, st){
+  if (st === 'undecided') { delete statusMap[id]; delete tsMap[id]; }
+  else { statusMap[id] = st; tsMap[id] = new Date().toISOString(); }
+  if (!persistAll()) alert('保存に失敗しました。空き容量を確認してください。');
+  render();
+}
+
+function parseDl(it){
+  if (!it.deadlineAt) return null;
+  const d = new Date(it.deadlineAt);
+  return isNaN(d) ? null : d;
+}
+function jstDayNum(date){ // Asia/Tokyoの暦日を日数に変換（端末のタイムゾーンに依存しない）
+  const s = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Tokyo', year:'numeric', month:'2-digit', day:'2-digit' }).format(date);
+  const p = s.split('-').map(Number);
+  return Date.UTC(p[0], p[1]-1, p[2]) / 86400000;
+}
+function jstFmt(date){
+  return new Intl.DateTimeFormat('ja-JP', { timeZone:'Asia/Tokyo', month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:false }).format(date);
+}
+function dlInfo(it){
+  const d = parseDl(it); const now = new Date();
+  if (!d) return { text:'締切：' + (it.deadlineText || '未確認'), cls:'', expired:false };
+  const days = jstDayNum(d) - jstDayNum(now);
+  const fmt = jstFmt(d);
+  if (d < now) return { text:'締切：' + fmt + '（終了）', cls:'', expired:true };
+  if (days === 0) return { text:'⏰ 本日締切 ' + fmt, cls:'today', expired:false };
+  if (days === 1) return { text:'明日締切 ' + fmt, cls:'soon', expired:false };
+  return { text:'締切：' + fmt + '（あと' + days + '日）', cls:'', expired:false };
+}
+
+function tagHtml(it){
+  const t = [];
+  const cond = (label, val, goodVals) => {
+    if (val === undefined || val === null || val === '') return;
+    const cls = goodVals.includes(val) ? 'good' : (val === '不明' ? '' : 'warn');
+    t.push('<span class="tag ' + cls + '">' + label + '：' + val + '</span>');
+  };
+  cond('シュリンク', it.shrink, ['そのまま']);
+  cond('ペリペリ', it.periperi, ['そのまま']);
+  cond('箱', it.box, ['もらえる']);
+  cond('応募コード', it.code, ['不要']);
+  if (it.eligibility) {
+    const free = it.eligibility === '条件なし';
+    t.push('<span class="tag ' + (free ? 'good' : '') + '">資格：' + it.eligibility + '</span>');
+  }
+  if (it.platform) t.push('<span class="tag">' + it.platform + '</span>');
+  if (it.prefecture) t.push('<span class="tag">' + it.prefecture + '</span>');
+  return t.join('');
+}
+
+function filtered(){
+  const q = document.getElementById('q').value.trim();
+  const cat = document.getElementById('fCategory').value;
+  const pf = document.getElementById('fPlatform').value;
+  const sh = document.getElementById('fShrink').value;
+  const free = document.getElementById('fFree').checked;
+  const today = document.getElementById('fToday').checked;
+  const now = new Date();
+  return items.filter(it => {
+    const dl = parseDl(it);
+    if (dl && dl < now) return false; // 終了は自動で隠す
+    if (q && !((it.store + ' ' + it.title).includes(q))) return false;
+    if (cat && it.category !== cat) return false;
+    if (pf && it.platform !== pf) return false;
+    if (sh && it.shrink !== sh) return false;
+    if (free && it.eligibility !== '条件なし') return false;
+    if (today) { const info = dlInfo(it); if (!(dl && info.cls === 'today')) return false; }
+    return true;
+  }).sort((a,b) => {
+    const da = parseDl(a), db = parseDl(b);
+    if (da && db) return da - db;
+    if (da) return -1; if (db) return 1; return 0;
+  });
+}
+
+function cardHtml(it){
+  const info = dlInfo(it);
+  const cur = statusOf(it);
+  const fl = FLOW[cur];
+  let moves = '';
+  if (fl) moves += '<button class="primary" data-move="' + it.id + ':' + fl.next + '">' + fl.nextLabel + '</button>';
+  if (!['skipped','lost','closed'].includes(cur)) moves += '<button data-move="' + it.id + ':skipped">見送り</button>';
+  return '<div class="card" data-open="' + it.id + '">' +
+    '<div class="store">' + it.store + (it.prefecture ? '（' + it.prefecture + '）' : '') + '</div>' +
+    '<div class="title">' + it.title + '</div>' +
+    (it.price ? '<div class="price">' + it.price + '</div>' : '') +
+    '<div class="dl ' + info.cls + '">' + info.text + '</div>' +
+    '<div class="tags">' + tagHtml(it) + '</div>' +
+    (moves ? '<div class="moves">' + moves + '</div>' : '') +
+    '</div>';
+}
+
+function render(){
+  const list = filtered();
+  const todayCnt = list.filter(it => dlInfo(it).cls === 'today').length;
+  document.getElementById('summary').innerHTML =
+    '受付中 <b>' + list.length + '</b> 件' + (todayCnt ? ' ／ 本日締切 <b>' + todayCnt + '</b> 件' : '');
+  const board = document.getElementById('board');
+  board.innerHTML = COLUMNS.map(c => {
+    const col = list.filter(it => c.members.includes(statusOf(it)));
+    return '<section class="col"><div class="colhead"><span>' + c.label + '</span><span class="cnt">' + col.length + '</span></div>' +
+      (col.length ? col.map(cardHtml).join('') : '<div class="empty">なし</div>') + '</section>';
+  }).join('');
+  document.getElementById('list').innerHTML =
+    list.length ? list.map(cardHtml).join('') : '<div class="empty">条件に合う抽選がありません</div>';
+  document.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const [id, st] = b.dataset.move.split(':');
+    setStatus(id, st);
+  }));
+  document.querySelectorAll('[data-open]').forEach(c => c.addEventListener('click', () => openDetail(c.dataset.open)));
+}
+
+function row(k, v){ return v ? '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>' : ''; }
+function openDetail(id){
+  const it = items.find(x => x.id === id); if (!it) return;
+  const info = dlInfo(it);
+  const st = statusOf(it);
+  const btnStatuses = STATUSES.filter(s => s.id !== 'closed' || st === 'closed');
+  const btns = btnStatuses.map(s => '<button data-st="' + s.id + '" class="' + (st === s.id ? 'on' : '') + '"' + (s.id === 'closed' ? ' disabled title="移行前の記録です。見送りか落選かを選ぶと新しい記録になります"' : '') + '>' + s.label + '</button>').join('');
+  document.getElementById('sheet').innerHTML =
+    '<button class="closebtn" id="closeSheet">閉じる</button>' +
+    '<div class="store" style="color:var(--sub);font-size:13px">' + it.store + (it.prefecture ? '（' + it.prefecture + '）' : '') + ' ／ ' + (it.category || '') + '</div>' +
+    '<h2>' + it.title + '</h2>' +
+    row('価格', it.price) +
+    row('締切', info.text.replace(/^⏰ /,'')) +
+    row('応募期間', it.periodText) +
+    row('当選発表', it.announceDate) +
+    row('購入期間', it.purchasePeriod) +
+    row('応募方法', it.applyMethod) +
+    row('受取方法', it.receiveMethod) +
+    row('応募資格', it.eligibilityDetail || it.eligibility) +
+    row('シュリンク', it.shrink) + row('ペリペリ', it.periperi) + row('箱', it.box) + row('応募コード', it.code) +
+    row('備考', it.notes) +
+    (it.applyUrl ? '<a class="apply" href="' + it.applyUrl + '" target="_blank" rel="noopener">公式応募ページへ →</a>' : '') +
+    '<p class="src">出典：' + (it.sourceUrl ? '<a href="' + it.sourceUrl + '" target="_blank" rel="noopener">' + it.sourceUrl + '</a>' : '未取得') +
+    (it.checkedAt ? '<br>情報確認日時：' + it.checkedAt : '') + '</p>' +
+    '<div class="statusbtns">' + btns + '</div>';
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('closeSheet').addEventListener('click', closeDetail);
+  document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { setStatus(id, b.dataset.st); openDetail(id); }));
+  history.replaceState(null, '', '#' + id);
+}
+function closeDetail(){ document.getElementById('overlay').classList.remove('open'); history.replaceState(null, '', location.pathname); }
+document.getElementById('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeDetail(); });
+
+const tabB = document.getElementById('tabBoard'), tabL = document.getElementById('tabList');
+tabB.addEventListener('click', () => { tabB.classList.add('on'); tabL.classList.remove('on'); document.getElementById('board').classList.remove('hidden'); document.getElementById('list').classList.add('hidden'); });
+tabL.addEventListener('click', () => { tabL.classList.add('on'); tabB.classList.remove('on'); document.getElementById('list').classList.remove('hidden'); document.getElementById('board').classList.add('hidden'); });
+['q','fCategory','fPlatform','fShrink','fFree','fToday'].forEach(id => {
+  document.getElementById(id).addEventListener('input', render);
+  document.getElementById(id).addEventListener('change', render);
+});
+
+// ===== 状態データの取り込み（共通JSON v1） =====
+const IMP_STATUS_MAP = { applied:'applied', pending:'waiting', won:'won', lost:'lost' };
+let pendingAmb = []; // 曖昧な照合結果の保留リスト
+
+function classifyUpdate(u){
+  // 戻り値: {kind:'apply'|'dup'|'stale'|'blocked'|'unknown'|'amb', reason}
+  const key = u.provider + ':' + u.message_id;
+  if (importedList.includes(key)) return { kind:'dup', reason:'取り込み済みのメールです' };
+  const it = items.find(x => x.id === u.draw_id);
+  if (!it) return { kind:'unknown', reason:'現在の掲載データに無い抽選です' };
+  const target = IMP_STATUS_MAP[u.status];
+  const cur = statusOf(it);
+  const recv = new Date(u.received_at).getTime();
+  const last = tsMap[u.draw_id] ? new Date(tsMap[u.draw_id]).getTime() : null;
+  if (last !== null && recv <= last) return { kind:'stale', reason:'記録済みの状態より古いメールです' };
+  if (!(RANK[target] > RANK[cur])) return { kind:'blocked', reason:'現在の状態（' + (STATUSES.find(s=>s.id===cur)||{}).label + '）から後戻りする更新です' };
+  if (u.confidence !== 'high') return { kind:'amb', reason:'照合が曖昧なため確認待ちです' };
+  return { kind:'apply' };
+}
+
+function applyUpdates(list){
+  // list: [{u}] 全件分の変更をメモリ上で適用し、persistAllで一括保存（失敗時は自動で復元される）
+  const nowIso = new Date().toISOString();
+  list.forEach(({u}) => {
+    statusMap[u.draw_id] = IMP_STATUS_MAP[u.status];
+    tsMap[u.draw_id] = u.received_at; // 上書き防止の基準はメールの受信日時
+    importedList.push(u.provider + ':' + u.message_id);
+    historyList.push({ draw_id:u.draw_id, status:u.status, provider:u.provider, message_id:u.message_id, received_at:u.received_at, detected_at:u.detected_at || null, imported_at:nowIso });
+  });
+  if (!persistAll()) { alert('保存に失敗したため、取り込みを取り消しました。'); location.reload(); return false; }
+  render();
+  return true;
+}
+
+function validateImport(data){
+  if (!data || data.version !== 1 || !Array.isArray(data.updates)) return '形式が違います（version:1 と updates 配列が必要です）';
+  for (const u of data.updates) {
+    if (!u || typeof u.draw_id !== 'string' || !IMP_STATUS_MAP[u.status]) return 'updates の中に status が不正な項目があります';
+    if (typeof u.provider !== 'string' || typeof u.message_id !== 'string' || !u.provider || !u.message_id) return 'provider / message_id が無い項目があります';
+    if (!u.received_at || isNaN(new Date(u.received_at))) return 'received_at が不正な項目があります';
+    if (u.detected_at && isNaN(new Date(u.detected_at))) return 'detected_at が不正な項目があります';
+  }
+  return null;
+}
+
+// ===== バックアップ復元（移行・ロールバック用） =====
+// 仕様：仕様書_バックアップ復元機能.md。復元はマージのみで、ローカルのデータを削除しない。
+const RESTORE_STATUSES = ['applied', 'waiting', 'won', 'skipped', 'lost', 'closed'];
+function parseTs(v){ if (typeof v !== 'string' || !v) return null; const t = new Date(v).getTime(); return isNaN(t) ? null : t; }
+function isPlainObj(x){ return !!x && typeof x === 'object' && !Array.isArray(x); }
+function histKey(h){
+  if (!isPlainObj(h)) return null;
+  if (h.provider && h.message_id) {
+    const t = parseTs(h.received_at);
+    return 'k:' + h.provider + '|' + h.message_id + '|' + h.draw_id + '|' + (t !== null ? 't' + t : 's' + String(h.received_at));
+  }
+  return 'f:' + JSON.stringify(h); // キー項目が欠ける履歴は内容全体の一致で重複判定する
+}
+
+function runRestore(data){
+  const resEl = document.getElementById('impResult');
+  document.getElementById('impAmb').innerHTML = '';
+  // ファイル検証：形式が違う場合は全体を拒否し、既存データは変更しない
+  if (!data || data.version !== 1 || !isPlainObj(data.statuses) || !isPlainObj(data.timestamps) || !Array.isArray(data.imported) || !Array.isArray(data.history)) {
+    resEl.textContent = '取り込み中止：バックアップファイルの形式が違います（既存データは変更されていません）';
+    return;
+  }
+  let adopted = 0, kept = 0, invalid = 0;
+  // 応募状況のマージ：バックアップ側の日時が明確に新しい場合だけ採用する
+  for (const drawId of Object.keys(data.statuses)) {
+    const st = data.statuses[drawId];
+    if (!RESTORE_STATUSES.includes(st)) { invalid++; continue; }
+    const bTs = parseTs(data.timestamps[drawId]);
+    if (!Object.prototype.hasOwnProperty.call(statusMap, drawId)) {
+      statusMap[drawId] = st;
+      if (bTs !== null) tsMap[drawId] = data.timestamps[drawId];
+      adopted++;
+      continue;
+    }
+    const lTs = parseTs(tsMap[drawId]);
+    if (bTs !== null && lTs !== null && bTs > lTs) {
+      statusMap[drawId] = st;
+      tsMap[drawId] = data.timestamps[drawId];
+      adopted++;
+    } else {
+      kept++; // 同時刻・古い・どちらか日時不明の場合はローカルを保持する
+    }
+  }
+  // 取り込み済み一覧は和集合
+  for (const k of data.imported) {
+    if (typeof k === 'string' && k && !importedList.includes(k)) importedList.push(k);
+  }
+  // 履歴のマージ：キーで重複判定し、同じキーの別表記はローカルを保持して件数を数える
+  let histAdded = 0, histDup = 0, histDiff = 0;
+  const localByKey = new Map();
+  historyList.forEach(h => { const k = histKey(h); if (k !== null && !localByKey.has(k)) localByKey.set(k, h); });
+  for (const h of data.history) {
+    const k = histKey(h);
+    if (k === null) { invalid++; continue; }
+    if (localByKey.has(k)) {
+      histDup++;
+      const lh = localByKey.get(k);
+      if (lh.detected_at !== h.detected_at || lh.imported_at !== h.imported_at) histDiff++;
+      continue;
+    }
+    historyList.push(h);
+    localByKey.set(k, h);
+    histAdded++;
+  }
+  // received_at の昇順に整列（解釈不能なものは末尾で元の順序を保つ）
+  historyList = historyList.map((h, i) => [h, i]).sort((a, b) => {
+    const ta = parseTs(a[0].received_at), tb = parseTs(b[0].received_at);
+    if (ta === null && tb === null) return a[1] - b[1];
+    if (ta === null) return 1;
+    if (tb === null) return -1;
+    return (ta - tb) || (a[1] - b[1]);
+  }).map(x => x[0]);
+  if (!persistAll()) { alert('保存に失敗したため、復元を取り消しました。'); location.reload(); return; }
+  const notes = [];
+  if (kept) notes.push(kept + '件は手元のデータの方が新しい（または日時が判定できない）ため、そのまま保持しました');
+  if (invalid) notes.push(invalid + '件の記録は形式が不正なため取り込みませんでした');
+  if (histAdded || histDup) notes.push('履歴は ' + histAdded + '件を追加しました（重複 ' + histDup + '件を除く）');
+  if (histDiff) notes.push('うち ' + histDiff + '件は同じ記録の別表記のため、手元の記録を保持しました');
+  resEl.textContent = (adopted ? 'バックアップから ' + adopted + ' 件の状態を取り込みました。' : '取り込める新しい記録はありませんでした（手元のデータが最新です）。') + (notes.length ? '（' + notes.join('／') + '）' : '');
+  render();
+}
+
+function runImport(text){
+  const resEl = document.getElementById('impResult');
+  const ambEl = document.getElementById('impAmb');
+  let data;
+  try { data = JSON.parse(text); } catch(e) { resEl.textContent = 'JSONとして読み取れませんでした。内容を確認してください。'; return; }
+  // バックアップ形式（statuses を持ち updates を持たない）は復元処理へ
+  if (data && typeof data === 'object' && !Array.isArray(data.updates) && Object.prototype.hasOwnProperty.call(data, 'statuses')) { runRestore(data); return; }
+  const err = validateImport(data);
+  if (err) { resEl.textContent = '取り込み中止：' + err + '（既存データは変更されていません）'; return; }
+  const buckets = { apply:[], dup:[], stale:[], blocked:[], unknown:[], amb:[] };
+  data.updates.forEach(u => { const c = classifyUpdate(u); buckets[c.kind].push({ u, reason:c.reason }); });
+  let okMsg = '';
+  if (buckets.apply.length) {
+    if (applyUpdates(buckets.apply)) okMsg = buckets.apply.length + '件の状態を更新しました。';
+    else { resEl.textContent = '保存に失敗したため取り込みを取り消しました。'; return; }
+  }
+  pendingAmb = buckets.amb;
+  const notes = [];
+  if (buckets.dup.length) notes.push('重複（処理済み）' + buckets.dup.length + '件');
+  if (buckets.stale.length) notes.push('古いメール ' + buckets.stale.length + '件');
+  if (buckets.blocked.length) notes.push('後戻りのため保留 ' + buckets.blocked.length + '件');
+  if (buckets.unknown.length) notes.push('対象外 ' + buckets.unknown.length + '件');
+  resEl.textContent = (okMsg || '自動で更新できる項目はありませんでした。') + (notes.length ? '（' + notes.join('／') + '）' : '');
+  renderAmb();
+}
+
+function renderAmb(){
+  const ambEl = document.getElementById('impAmb');
+  if (!pendingAmb.length) { ambEl.innerHTML = ''; return; }
+  ambEl.innerHTML = '<p style="color:var(--text);font-weight:700;margin:10px 0 4px">確認リスト（曖昧な照合 ' + pendingAmb.length + '件）</p>' +
+    pendingAmb.map((p, i) => {
+      const it = items.find(x => x.id === p.u.draw_id);
+      const label = (STATUSES.find(s => s.id === IMP_STATUS_MAP[p.u.status]) || {}).label || p.u.status;
+      return '<div style="display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px">' +
+        '<div style="flex:1">' + (it ? it.store + '｜' + it.title : p.u.draw_id) + '<br><span style="color:var(--sub)">→ ' + label + ' にする（' + (p.u.source || p.u.provider) + '・受信 ' + p.u.received_at + '）</span></div>' +
+        '<button data-amb="' + i + '" style="background:var(--accent);color:#1a1206;border:none;font-weight:700;border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer">この内容で取り込む</button></div>';
+    }).join('');
+  ambEl.querySelectorAll('[data-amb]').forEach(b => b.addEventListener('click', () => {
+    const p = pendingAmb[Number(b.dataset.amb)];
+    const c = classifyUpdate(p.u); // 取り込む直前に重複・鮮度を再チェック
+    if (c.kind === 'amb' || c.kind === 'apply') {
+      if (applyUpdates([p])) { pendingAmb = pendingAmb.filter(x => x !== p); renderAmb(); document.getElementById('impResult').textContent = '確認リストから1件を取り込みました。'; }
+    } else {
+      alert('取り込めませんでした：' + c.reason);
+      pendingAmb = pendingAmb.filter(x => x !== p); renderAmb();
+    }
+  }));
+}
+
+document.getElementById('impBtn').addEventListener('click', () => {
+  const t = document.getElementById('impText').value.trim();
+  if (t) { runImport(t); return; }
+  const f = document.getElementById('impFile').files[0];
+  if (f) { f.text().then(txt => runImport(txt)); return; }
+  document.getElementById('impResult').textContent = 'JSONを貼り付けるか、ファイルを選んでください。';
+});
+document.getElementById('expBtn').addEventListener('click', () => {
+  const payload = { version:1, exported_at:new Date().toISOString(), statuses:statusMap, timestamps:tsMap, imported:importedList, history:historyList };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = 'pokeka-status-backup-' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+fetch('data.json').then(r => r.json()).then(data => {
+  items = data.items || [];
+  if (data.updatedAt) document.getElementById('updatedAt').textContent = '最終更新：' + data.updatedAt;
+  const cats = [...new Set(items.map(i => i.category).filter(Boolean))];
+  const pfs = [...new Set(items.map(i => i.platform).filter(Boolean))];
+  document.getElementById('fCategory').innerHTML = '<option value="">カテゴリ：すべて</option>' + cats.map(c => '<option>' + c + '</option>').join('');
+  document.getElementById('fPlatform').innerHTML = '<option value="">応募先：すべて</option>' + pfs.map(c => '<option>' + c + '</option>').join('');
+  render();
+  const h = location.hash.replace('#','');
+  if (h && items.some(i => i.id === h)) openDetail(h);
+}).catch(() => {
+  document.getElementById('summary').textContent = 'データを読み込めませんでした。';
+});
+</script>
+</body>
+</html>
