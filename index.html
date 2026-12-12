@@ -111,6 +111,7 @@
 <div class="viewtabs">
   <button id="tabBoard" class="on">📋 ボード（応募管理）</button>
   <button id="tabList">📅 一覧（締切順）</button>
+  <button id="tabGroup">📦 商品別</button>
 </div>
 
 <p class="summary" id="summary"></p>
@@ -119,6 +120,7 @@
 <main>
   <div class="board" id="board"></div>
   <div class="list hidden" id="list"></div>
+  <div class="list hidden" id="group"></div>
 </main>
 
 <div class="overlay" id="overlay">
@@ -286,14 +288,30 @@ function cardHtml(it){
   return '<div class="card" data-open="' + it.id + '">' +
     '<div class="store">' + (it.prefecture ? '<span class="pref">' + it.prefecture + '</span>' : '') + it.store + '</div>' +
     '<div class="title">' + it.title + '</div>' +
-    (it.price && it.price !== '不明' ? '<div class="price">' + it.price + '</div>' : '<div class="price na">価格：記載なし</div>') +
+    (it.price && it.price !== '不明' ? '<div class="price">' + it.price + '</div>' : '') +
     '<div class="dl ' + info.cls + '">' + info.text + '</div>' +
     '<div class="tags">' + tagHtml(it) + '</div>' +
     (moves ? '<div class="moves">' + moves + '</div>' : '') +
     '</div>';
 }
 
+const PRODUCT_KEYS = [
+  [/30th CELEBRATION.*(デッキ|カードセット)|デッキ.*30th CELEBRATION/i, '30th CELEBRATION デッキ・セット'],
+  [/30th CELEBRATION/i, '30th CELEBRATION 拡張パック'],
+  [/ハドウシーカー/, 'ハドウシーカー'],
+  [/スタートデッキ100/, 'スタートデッキ100 バトルコレクション'],
+  [/ストームエメラルダ/, 'ストームエメラルダ'],
+  [/ニンジャスピナー/, 'ニンジャスピナー'],
+  [/砂漠の王女|バロックワークス/, 'ワンピース スタートデッキ（砂漠の王女とバロックワークス）'],
+  [/DARK SIDE OF DIMENSIONS/i, '遊戯王 THE DARK SIDE OF DIMENSIONS MOVIE BOX'],
+];
+function productKey(it){
+  for (const [re, name] of PRODUCT_KEYS) if (re.test(it.title)) return name;
+  const m = it.title.match(/[「『]([^」』]+)[」』]/);
+  return m ? m[1] : 'その他';
+}
 function render(){
+
   const list = filtered();
   const todayCnt = list.filter(it => dlInfo(it).cls === 'today').length;
   document.getElementById('summary').innerHTML =
@@ -314,6 +332,12 @@ function render(){
   }));
   document.getElementById('list').innerHTML =
     list.length ? list.map(cardHtml).join('') : '<div class="empty">条件に合う抽選がありません</div>';
+  const groups = {};
+  list.forEach(it => { const k = productKey(it); (groups[k] = groups[k] || []).push(it); });
+  document.getElementById('group').innerHTML = Object.entries(groups)
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([k, arr]) => '<div class="colhead" style="margin:14px 0 8px"><span>📦 ' + k + '</span><span class="cnt">' + arr.length + '件</span></div>' + arr.map(cardHtml).join(''))
+    .join('') || '<div class="empty">条件に合う抽選がありません</div>';
   document.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
     const [id, st] = b.dataset.move.split(':');
@@ -355,9 +379,19 @@ function openDetail(id){
 function closeDetail(){ document.getElementById('overlay').classList.remove('open'); history.replaceState(null, '', location.pathname); }
 document.getElementById('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeDetail(); });
 
-const tabB = document.getElementById('tabBoard'), tabL = document.getElementById('tabList');
-tabB.addEventListener('click', () => { tabB.classList.add('on'); tabL.classList.remove('on'); document.getElementById('board').classList.remove('hidden'); document.getElementById('list').classList.add('hidden'); });
-tabL.addEventListener('click', () => { tabL.classList.add('on'); tabB.classList.remove('on'); document.getElementById('list').classList.remove('hidden'); document.getElementById('board').classList.add('hidden'); });
+const tabB = document.getElementById('tabBoard'), tabL = document.getElementById('tabList'), tabG = document.getElementById('tabGroup');
+function showView(v){
+  tabB.classList.toggle('on', v === 'board');
+  tabL.classList.toggle('on', v === 'list');
+  tabG.classList.toggle('on', v === 'group');
+  document.getElementById('board').classList.toggle('hidden', v !== 'board');
+  document.getElementById('list').classList.toggle('hidden', v !== 'list');
+  document.getElementById('group').classList.toggle('hidden', v !== 'group');
+  document.getElementById('coltabs').classList.toggle('hidden', v !== 'board');
+}
+tabB.addEventListener('click', () => showView('board'));
+tabL.addEventListener('click', () => showView('list'));
+tabG.addEventListener('click', () => showView('group'));
 ['q','fCategory','fPlatform','fFree','fToday'].forEach(id => {
   document.getElementById(id).addEventListener('input', render);
   document.getElementById(id).addEventListener('change', render);
