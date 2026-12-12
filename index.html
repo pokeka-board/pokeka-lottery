@@ -100,11 +100,12 @@
 <div class="controls">
   <input type="search" id="q" placeholder="店名・商品名で検索">
 </div>
+<p style="font-size:12px;margin:4px 0"><a href="#backupBox" style="color:var(--blue)">💾 応募状況のバックアップ・機種変更時の引き継ぎはこちら</a></p>
 <details class="filterbox">
   <summary>絞り込み（カテゴリ・エリア・商品状態など）</summary>
   <div class="controls">
     <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
-    <select id="fPlatform"><option value="">応募先：すべて</option></select>
+    <select id="fPlatform"><option value="">応募プラットフォーム：すべて</option></select>
     <label class="check"><input type="checkbox" id="fFree"> 応募条件なしのみ</label>
     <label class="check"><input type="checkbox" id="fToday"> 本日締切のみ</label>
   </div>
@@ -119,6 +120,7 @@
 </div>
 
 <p class="summary" id="summary"></p>
+<p style="font-size:12px;color:var(--muted,#888);margin:2px 0 8px">ボード＝応募状況の管理／一覧＝締切が近い順／商品別＝同じ商品の抽選をまとめて表示</p>
 <div class="coltabs" id="coltabs"></div>
 
 <main>
@@ -134,10 +136,10 @@
 <footer>
   <p>本サイトは非公式の情報集約ページです。各抽選の内容・条件は主催者の公式発表が正本であり、本サイトの情報と異なる場合は公式が優先します。締切・条件は応募前に各店で最終確認をしてください。</p>
   <p>応募状況はお使いの端末内にのみ保存されます（サーバーには送信されません）。</p>
-  <p>📖 <a href="sleeve.html" style="color:var(--blue)">スリーブの選び方（サイズ・用途・縦入れ横入れを初心者向けに解説）</a></p>
-  <div style="margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px">
-    <p style="color:var(--text);font-size:13px;font-weight:700;margin-bottom:6px">📥 状態データの取り込み・バックアップ（メール連携用）</p>
-    <p>AIがメールから作成した状態データ（JSON）を貼り付けるか、ファイルを選んで取り込めます。確実に照合できたものだけが自動で反映され、曖昧なものは下の確認リストで個別に選べます。同じメールのデータは二重に取り込まれません。</p>
+  <p>当選したカードの保管に：<a href="sleeve.html" style="color:var(--blue)">📖 スリーブの選び方（初心者向け・3問診断つき）</a></p>
+  <details id="backupBox" style="margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:12px">
+    <summary style="color:var(--text);font-size:13px;font-weight:700;cursor:pointer">💾 応募状況のバックアップ・引き継ぎ</summary>
+    <p style="margin-top:8px">応募状況はこの端末の中だけに保存されます。機種変更やブラウザのデータ削除で消えてしまうので、「状態を書き出す」で保存しておくと安心です。別の端末では、そのファイルを下の欄で取り込めば引き継げます。</p>
     <textarea id="impText" rows="4" placeholder='{"version":1,"updates":[ ... ]}' style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;margin:8px 0"></textarea>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
       <input type="file" id="impFile" accept=".json,application/json" style="font-size:12px">
@@ -146,7 +148,7 @@
     </div>
     <div id="impResult" style="margin-top:8px"></div>
     <div id="impAmb"></div>
-  </div>
+  </details>
 </footer>
 
 <script>
@@ -611,7 +613,7 @@ stateEl.querySelectorAll('[data-state]').forEach(b => b.addEventListener('click'
   b.classList.toggle('on', excludedStates.has(v));
   render();
 }));
-if (localStorage.getItem('pkb_banner_closed_v1')) document.getElementById('moveBanner').style.display = 'none';
+if (location.hostname === 'pokeka-board.github.io' || localStorage.getItem('pkb_banner_closed_v1')) document.getElementById('moveBanner').style.display = 'none';
 document.getElementById('bannerClose').addEventListener('click', () => {
   document.getElementById('moveBanner').style.display = 'none';
   try { localStorage.setItem('pkb_banner_closed_v1', '1'); } catch(e) {}
@@ -622,7 +624,7 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
   const cats = [...new Set(items.map(i => i.category).filter(Boolean))];
   const pfs = [...new Set(items.map(i => i.platform).filter(Boolean))];
   document.getElementById('fCategory').innerHTML = '<option value="">カテゴリ：すべて</option>' + cats.map(c => '<option>' + c + '</option>').join('');
-  document.getElementById('fPlatform').innerHTML = '<option value="">応募先：すべて</option>' + pfs.map(c => '<option>' + c + '</option>').join('');
+  document.getElementById('fPlatform').innerHTML = '<option value="">応募プラットフォーム：すべて</option>' + pfs.map(c => '<option>' + c + '</option>').join('');
   const prefs = [...new Set(items.map(i => i.prefecture).filter(Boolean))].sort();
   const chipsEl = document.getElementById('prefChips');
   chipsEl.innerHTML = '<button data-pref="" class="on">エリア：すべて</button>' +
