@@ -185,11 +185,12 @@ function quizResultHtml(){
   const size = quizAns.game === 'small'
     ? { name:'スモールサイズ（遊戯王用）', card:'59×86mm', tight:'60×87mm前後', loose:'62×89mm前後' }
     : { name:'レギュラーサイズ（ポケカ・ワンピース用）', card:'63×88mm', tight:'64×89mm前後', loose:'66×91mm前後' };
-  let name, body, keyword;
+  let name, body, keyword, products = [];
   if (quizAns.use === 'psa') {
     name = '柔らかい透明スリーブ（' + size.name + '）＋ カードセイバー';
     body = 'PSA提出の推奨セットです。まず柔らかい透明スリーブに入れ、それをカードセイバー（半硬質ケース）に入れて送ります。硬いトップローダーは出し入れで傷めるおそれがあるため使わないでください。スリーブはピッタリすぎない、少しゆとりのあるタイプが向いています。';
     keyword = 'カードセイバー PSA';
+    products = ['Card Saver I（カードセイバー）— PSA推奨の半硬質ケース', '柔らかい透明スリーブ（' + size.name + '）'];
   } else if (quizAns.use === 'play') {
     const fit = quizAns.fit === 'tight' ? 'ピッタリ寄り（' + size.tight + '）' : '大きめ（' + size.loose + '）';
     name = 'プレイ用マットスリーブ（' + size.name + '・' + fit + '）';
@@ -198,6 +199,11 @@ function quizResultHtml(){
         ? 'ピッタリ寄りはデッキがすっきりしますが、シャッフルで角が傷みやすいので耐久性のあるものを選んでください。'
         : '大きめは出し入れとシャッフルが楽です。二重スリーブにする場合は内側に横入れインナーを組み合わせてください。');
     keyword = (quizAns.game === 'small' ? '遊戯王' : 'ポケカ') + ' スリーブ マット プレイ用';
+    products = quizAns.game === 'small'
+      ? ['スモールサイズ対応と明記されたマットスリーブ（KMC・やのまん等）']
+      : ['KMC ハイパーマット — コスパの定番（66×91mm・64枚入り、500〜700円前後）',
+         'Dragon Shield マットデュアル — 耐久性と色の豊富さ（66×92mm・100枚入り、2,000円前後）',
+         'Ultimate Guard KATANA — シャッフルの滑らかさ重視（100枚入り、1,500円前後）'];
   } else {
     if (quizAns.fit === 'loose') {
       name = '透明スリーブ大きめ（' + size.name + '・' + size.loose + '）';
@@ -207,8 +213,18 @@ function quizResultHtml(){
       body = 'カードにぴったり沿うピッタリタイプです。見た目がすっきりして、長期保管向き。入れるときは角を引っかけないよう、ゆっくり滑り込ませてください。二重スリーブの内側としても使えます（横入れタイプが定番です）。';
     }
     keyword = (quizAns.game === 'small' ? '遊戯王' : 'ポケカ') + ' インナースリーブ 透明';
+    products = quizAns.game === 'small'
+      ? ['スモールサイズ対応と明記された透明インナースリーブ（KMC・やのまん等）']
+      : ['KMC パーフェクトサイズ — インナーの定番（64×89mm・100枚入り、330円前後）',
+         'KMC サイドインパーフェクト — 横入れタイプ。二重スリーブの内側に（100枚入り）',
+         'KMC パーフェクトハード — 厚手で保護力重視。高額カード向け（50枚入り）'];
   }
-  return '<div class="result"><div class="name">' + name + '</div><p style="margin:0">' + body + '</p>' +
+  const prodHtml = products.length
+    ? '<p style="margin:12px 0 4px;font-weight:700">定番商品の例</p><ul style="margin:0 0 0 18px">' +
+      products.map(p => '<li>' + p + '</li>').join('') + '</ul>' +
+      '<p style="margin:6px 0 0;color:var(--sub);font-size:12px">価格は目安です。購入前に販売ページでご確認ください。</p>'
+    : '';
+  return '<div class="result"><div class="name">' + name + '</div><p style="margin:0">' + body + '</p>' + prodHtml +
     '<p style="margin:10px 0 0;color:var(--sub);font-size:13px">探すときの検索キーワード例：「' + keyword + '」</p></div>';
 }
 quizRender();
