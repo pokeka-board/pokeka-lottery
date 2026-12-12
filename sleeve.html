@@ -183,6 +183,11 @@ function quizPick(i){
   quizRender();
 }
 function quizReset(){ quizAns = {}; quizIdx = 0; quizRender(); }
+const AFF_IMGS = {
+  save: 'https://hbb.afl.rakuten.co.jp/hgb/5acb7fd3.c5f7cb7d.5acb7fd4.d4a70262/?me_id=1433048&item_id=10000044&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fwonder-price-r%2Fcabinet%2Fimgrc0119297205.jpg%3F_ex%3D240x240&s=240x240&t=picttext',
+  play: 'https://hbb.afl.rakuten.co.jp/hgb/5acb7fd3.c5f7cb7d.5acb7fd4.d4a70262/?me_id=1433048&item_id=10000158&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fwonder-price-r%2Fcabinet%2Fimgrc0119294892.jpg%3F_ex%3D240x240&s=240x240&t=picttext',
+  psa: 'https://hbb.afl.rakuten.co.jp/hgb/5acb867b.5cd3da65.5acb867c.eb5f4351/?me_id=1385400&item_id=10000303&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fglow-bear%2Fcabinet%2Fbiiino%2Fitem%2Fmain-image%2F20240701230326_1.jpg%3F_ex%3D240x240&s=240x240&t=picttext',
+};
 const AFF_LINKS = {
   save: 'https://hb.afl.rakuten.co.jp/ichiba/5acb7fd3.c5f7cb7d.5acb7fd4.d4a70262/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fwonder-price-r%2F452108600171-3%2F&link_type=hybrid_url&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D',
   play: 'https://hb.afl.rakuten.co.jp/ichiba/5acb7fd3.c5f7cb7d.5acb7fd4.d4a70262/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fwonder-price-r%2Fd250522-9145-2%2F&link_type=hybrid_url&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D',
@@ -233,6 +238,7 @@ function quizResultHtml(){
     : '';
   return '<div class="result"><div class="name">' + name + '</div><p style="margin:0">' + body + '</p>' + prodHtml +
     '<p style="margin:10px 0 0;color:var(--sub);font-size:13px">探すときの検索キーワード例：「' + keyword + '」</p>' +
+    '<div style="margin-top:12px"><a href="' + AFF_LINKS[quizAns.use] + '" target="_blank" rel="nofollow sponsored noopener"><img src="' + AFF_IMGS[quizAns.use] + '" alt="おすすめ商品" style="max-width:180px;border-radius:8px" loading="lazy"></a></div>' +
     '<span class="pr">PR</span><a class="buybtn" href="' + AFF_LINKS[quizAns.use] + '" target="_blank" rel="nofollow sponsored noopener">楽天市場で見る</a></div>';
 }
 quizRender();
