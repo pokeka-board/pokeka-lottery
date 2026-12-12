@@ -121,6 +121,7 @@
 
 <p class="summary" id="summary"></p>
 <p style="font-size:12px;color:var(--muted,#888);margin:2px 0 8px">ボード＝応募状況の管理／一覧＝締切が近い順／商品別＝同じ商品の抽選をまとめて表示</p>
+<p style="margin:0 0 8px"><button id="icsToday" style="background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer">📅 本日締切をまとめてカレンダー登録</button></p>
 <div class="coltabs" id="coltabs"></div>
 
 <main>
@@ -317,6 +318,10 @@ function productKey(it){
   const m = it.title.match(/[「『]([^」』]+)[」』]/);
   return m ? m[1] : 'その他';
 }
+document.getElementById('icsToday').addEventListener('click', () => {
+  const todays = filtered().filter(it => dlInfo(it).cls === 'today');
+  if (todays.length) downloadIcs(todays, 'lottery-today.ics');
+});
 function render(){
 
   const list = filtered();
@@ -359,6 +364,30 @@ function render(){
   document.querySelectorAll('[data-open]').forEach(c => c.addEventListener('click', () => openDetail(c.dataset.open)));
 }
 
+
+function icsEscape(s){ return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+function icsDate(d){ return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+function downloadIcs(list, filename){
+  const events = list.map(it => {
+    const dl = parseDl(it); if (!dl) return '';
+    const start = new Date(dl.getTime() - 3600 * 1000);
+    return ['BEGIN:VEVENT', 'UID:' + it.id + '@pokeka-board', 'DTSTAMP:' + icsDate(new Date()),
+      'DTSTART:' + icsDate(start), 'DTEND:' + icsDate(dl),
+      'SUMMARY:' + icsEscape('【抽選締切】' + it.store + ' ' + it.title),
+      'DESCRIPTION:' + icsEscape('応募ページ: ' + (it.applyUrl || '') + '\n締切・条件は応募前に各店で最終確認を'),
+      'BEGIN:VALARM', 'TRIGGER:-PT3H', 'ACTION:DISPLAY', 'DESCRIPTION:抽選締切が近づいています', 'END:VALARM',
+      'END:VEVENT'].join('\r\n');
+  }).filter(Boolean);
+  if (!events.length) return;
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//pokeka-board//lottery//JA']
+    .concat(events, ['END:VCALENDAR']).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 function row(k, v){ return v ? '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>' : ''; }
 function openDetail(id){
   const it = items.find(x => x.id === id); if (!it) return;
@@ -381,12 +410,15 @@ function openDetail(id){
     row('シュリンク', it.shrink) + row('ペリペリ', it.periperi) + row('箱', it.box) + row('応募コード', it.code) +
     row('備考', it.notes) +
     (it.applyUrl ? '<a class="apply" href="' + it.applyUrl + '" target="_blank" rel="noopener">公式応募ページへ →</a>' : '') +
+    (parseDl(it) ? '<button class="apply" id="icsOne" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">📅 締切をカレンダーに追加</button>' : '') +
     '<p class="src">出典：' + (it.sourceUrl ? '<a href="' + it.sourceUrl + '" target="_blank" rel="noopener">' + it.sourceUrl + '</a>' : '未取得') +
     (it.checkedAt ? '<br>情報確認日時：' + it.checkedAt : '') + '</p>' +
     '<div class="statusbtns">' + btns + '</div>';
   document.getElementById('overlay').classList.add('open');
   document.getElementById('closeSheet').addEventListener('click', closeDetail);
   document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { setStatus(id, b.dataset.st); openDetail(id); }));
+  const icsBtn = document.getElementById('icsOne');
+  if (icsBtn) icsBtn.addEventListener('click', () => downloadIcs([it], 'lottery-' + it.id + '.ics'));
   history.replaceState(null, '', '#' + id);
 }
 function closeDetail(){ document.getElementById('overlay').classList.remove('open'); history.replaceState(null, '', location.pathname); }
