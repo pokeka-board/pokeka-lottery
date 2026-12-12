@@ -67,6 +67,15 @@
 </style>
 </head>
 <body>
+<div style="background:#f5a623;color:#1a1206;padding:14px 16px;font-size:14px;line-height:1.7">
+  <div style="max-width:1100px;margin:0 auto">
+    <strong style="font-size:16px">新しいサイトを公開しました！</strong><br>
+    ポケカ抽選ボードの新しいサイトはこちらです。応募状況のデータは自動では引き継がれません。旧サイトでバックアップを書き出し、新サイトで取り込んでください。<br>
+    移行手順：①このページ下部の「状態を書き出す（バックアップ）」を押す　②新サイトの下部の取り込み欄でそのファイルを選んで「取り込む」を押す<br>
+    <a href="https://pokeka-board.github.io/pokeka-lottery/" style="display:inline-block;margin:8px 0 4px;background:#1a1206;color:#fff;font-weight:700;border-radius:8px;padding:9px 16px;text-decoration:none">新サイトはこちら（データ移行手順も掲載）</a><br>
+    <span style="font-size:12px">※並行運用期間中は、旧サイトも引き続きご利用いただけます。※新サイトと旧サイトの応募状況は自動では同期されません。</span>
+  </div>
+</div>
 <header>
   <h1>🎴 ポケカ抽選ボード</h1>
   <p class="tagline">無料で応募できる抽選だけを集約。商品状態と応募資格をタグで確認して、自分の応募状況まで管理できます。</p>
@@ -520,7 +529,7 @@ document.getElementById('expBtn').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
 });
 
-fetch('data.json').then(r => r.json()).then(data => {
+fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
   items = data.items || [];
   if (data.updatedAt) document.getElementById('updatedAt').textContent = '最終更新：' + data.updatedAt;
   const cats = [...new Set(items.map(i => i.category).filter(Boolean))];
