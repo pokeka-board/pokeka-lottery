@@ -101,17 +101,12 @@
   <input type="search" id="q" placeholder="店名・商品名で検索">
   <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
   <select id="fPlatform"><option value="">応募先：すべて</option></select>
-  <select id="fShrink">
-    <option value="">シュリンク：すべて</option>
-    <option value="そのまま">そのまま（外さない）</option>
-    <option value="破く">破く・開封あり</option>
-    <option value="不明">不明</option>
-  </select>
   <label class="check"><input type="checkbox" id="fFree"> 応募条件なしのみ</label>
   <label class="check"><input type="checkbox" id="fToday"> 本日締切のみ</label>
 </div>
 
 <div class="prefchips" id="prefChips"></div>
+<div class="prefchips" id="stateChips"></div>
 
 <div class="viewtabs">
   <button id="tabBoard" class="on">📋 ボード（応募管理）</button>
@@ -174,6 +169,13 @@ const FLOW = { undecided:{next:'applied', nextLabel:'応募済みにする'}, ap
 const RANK = { undecided:0, applied:1, waiting:2, won:3, lost:3, skipped:3, closed:3 };
 let items = [], statusMap = {}, tsMap = {}, importedList = [], historyList = [];
 let selectedPrefs = new Set(); // エリア複数選択（空=すべて）
+let excludedStates = new Set(); // 商品状態の除外（複数選択）
+const STATE_FILTERS = [
+  { id:'shrinkUnknown', label:'シュリンク記載なし', test: it => !it.shrink || it.shrink === '不明' },
+  { id:'shrinkNone',    label:'シュリンクなし',     test: it => it.shrink === '破く' },
+  { id:'periperiNone',  label:'ペリペリなし',       test: it => it.periperi === 'なし' || it.periperi === '破く' },
+  { id:'boxNone',       label:'箱無し',             test: it => ['もらえない','なし','無し'].includes(it.box) },
+];
 try { statusMap = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch(e) { statusMap = {}; }
 try { tsMap = JSON.parse(localStorage.getItem(TS_KEY) || '{}'); } catch(e) { tsMap = {}; }
 try { importedList = JSON.parse(localStorage.getItem(IMP_KEY) || '[]'); } catch(e) { importedList = []; }
@@ -252,7 +254,6 @@ function filtered(){
   const q = document.getElementById('q').value.trim();
   const cat = document.getElementById('fCategory').value;
   const pf = document.getElementById('fPlatform').value;
-  const sh = document.getElementById('fShrink').value;
   const free = document.getElementById('fFree').checked;
   const today = document.getElementById('fToday').checked;
   const now = new Date();
@@ -263,7 +264,7 @@ function filtered(){
     if (cat && it.category !== cat) return false;
     if (pf && it.platform !== pf) return false;
     if (selectedPrefs.size && !selectedPrefs.has(it.prefecture)) return false;
-    if (sh && it.shrink !== sh) return false;
+    if (STATE_FILTERS.some(f => excludedStates.has(f.id) && f.test(it))) return false;
     if (free && it.eligibility !== '条件なし') return false;
     if (today) { const info = dlInfo(it); if (!(dl && info.cls === 'today')) return false; }
     return true;
@@ -356,7 +357,7 @@ document.getElementById('overlay').addEventListener('click', e => { if (e.target
 const tabB = document.getElementById('tabBoard'), tabL = document.getElementById('tabList');
 tabB.addEventListener('click', () => { tabB.classList.add('on'); tabL.classList.remove('on'); document.getElementById('board').classList.remove('hidden'); document.getElementById('list').classList.add('hidden'); });
 tabL.addEventListener('click', () => { tabL.classList.add('on'); tabB.classList.remove('on'); document.getElementById('list').classList.remove('hidden'); document.getElementById('board').classList.add('hidden'); });
-['q','fCategory','fPlatform','fShrink','fFree','fToday'].forEach(id => {
+['q','fCategory','fPlatform','fFree','fToday'].forEach(id => {
   document.getElementById(id).addEventListener('input', render);
   document.getElementById(id).addEventListener('change', render);
 });
@@ -555,6 +556,15 @@ document.getElementById('expBtn').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
 });
 
+const stateEl = document.getElementById('stateChips');
+stateEl.innerHTML = '<span style="font-size:12px;color:var(--sub);align-self:center">除外：</span>' +
+  STATE_FILTERS.map(f => '<button data-state="' + f.id + '">' + f.label + '</button>').join('');
+stateEl.querySelectorAll('[data-state]').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.state;
+  if (excludedStates.has(v)) excludedStates.delete(v); else excludedStates.add(v);
+  b.classList.toggle('on', excludedStates.has(v));
+  render();
+}));
 if (localStorage.getItem('pkb_banner_closed_v1')) document.getElementById('moveBanner').style.display = 'none';
 document.getElementById('bannerClose').addEventListener('click', () => {
   document.getElementById('moveBanner').style.display = 'none';
