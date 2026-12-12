@@ -99,14 +99,18 @@
 
 <div class="controls">
   <input type="search" id="q" placeholder="店名・商品名で検索">
-  <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
-  <select id="fPlatform"><option value="">応募先：すべて</option></select>
-  <label class="check"><input type="checkbox" id="fFree"> 応募条件なしのみ</label>
-  <label class="check"><input type="checkbox" id="fToday"> 本日締切のみ</label>
 </div>
-
-<div class="prefchips" id="prefChips"></div>
-<div class="prefchips" id="stateChips"></div>
+<details class="filterbox">
+  <summary>絞り込み（カテゴリ・エリア・商品状態など）</summary>
+  <div class="controls">
+    <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
+    <select id="fPlatform"><option value="">応募先：すべて</option></select>
+    <label class="check"><input type="checkbox" id="fFree"> 応募条件なしのみ</label>
+    <label class="check"><input type="checkbox" id="fToday"> 本日締切のみ</label>
+  </div>
+  <div class="prefchips" id="prefChips"></div>
+  <div class="prefchips" id="stateChips"></div>
+</details>
 
 <div class="viewtabs">
   <button id="tabBoard" class="on">📋 ボード（応募管理）</button>
@@ -314,9 +318,15 @@ function productKey(it){
 function render(){
 
   const list = filtered();
+  const now = new Date();
   const todayCnt = list.filter(it => dlInfo(it).cls === 'today').length;
+  const in3Cnt = list.filter(it => { const dl = parseDl(it); return dl && dl - now <= 3 * 24 * 3600 * 1000; }).length;
+  const freeCnt = list.filter(it => it.eligibility === '条件なし' || it.code === '不要').length;
   document.getElementById('summary').innerHTML =
-    '受付中 <b>' + list.length + '</b> 件' + (todayCnt ? ' ／ 本日締切 <b>' + todayCnt + '</b> 件' : '');
+    '受付中 <b>' + list.length + '</b> 件' +
+    (todayCnt ? ' ／ 🔥本日締切 <b>' + todayCnt + '</b> 件' : '') +
+    (in3Cnt ? ' ／ ⏰3日以内 <b>' + in3Cnt + '</b> 件' : '') +
+    (freeCnt ? ' ／ ✅条件なし <b>' + freeCnt + '</b> 件' : '');
   const board = document.getElementById('board');
   board.innerHTML = COLUMNS.map(c => {
     const col = list.filter(it => c.members.includes(statusOf(it)));
