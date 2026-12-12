@@ -69,6 +69,9 @@
   .coltabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:10px; padding-bottom:2px; }
   .coltabs button { flex:0 0 auto; background:var(--panel2); color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12px; cursor:pointer; }
   details.policy summary { cursor:pointer; color:var(--text); font-weight:700; }
+  .prefchips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .prefchips button { background:var(--panel2); color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12px; cursor:pointer; }
+  .prefchips button.on { background:var(--accent); color:#1a1206; border-color:var(--accent); font-weight:700; }
   .banner-close { float:right; background:transparent; border:1px solid #1a1206; color:#1a1206; border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer; }
 </style>
 </head>
@@ -98,7 +101,6 @@
   <input type="search" id="q" placeholder="店名・商品名で検索">
   <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
   <select id="fPlatform"><option value="">応募先：すべて</option></select>
-  <select id="fPrefecture"><option value="">エリア：すべて</option></select>
   <select id="fShrink">
     <option value="">シュリンク：すべて</option>
     <option value="そのまま">そのまま（外さない）</option>
@@ -108,6 +110,8 @@
   <label class="check"><input type="checkbox" id="fFree"> 応募条件なしのみ</label>
   <label class="check"><input type="checkbox" id="fToday"> 本日締切のみ</label>
 </div>
+
+<div class="prefchips" id="prefChips"></div>
 
 <div class="viewtabs">
   <button id="tabBoard" class="on">📋 ボード（応募管理）</button>
@@ -169,6 +173,7 @@ const COLUMNS = [
 const FLOW = { undecided:{next:'applied', nextLabel:'応募済みにする'}, applied:{next:'waiting', nextLabel:'発表待ちへ'}, waiting:{next:'won', nextLabel:'当選した'} };
 const RANK = { undecided:0, applied:1, waiting:2, won:3, lost:3, skipped:3, closed:3 };
 let items = [], statusMap = {}, tsMap = {}, importedList = [], historyList = [];
+let selectedPrefs = new Set(); // エリア複数選択（空=すべて）
 try { statusMap = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch(e) { statusMap = {}; }
 try { tsMap = JSON.parse(localStorage.getItem(TS_KEY) || '{}'); } catch(e) { tsMap = {}; }
 try { importedList = JSON.parse(localStorage.getItem(IMP_KEY) || '[]'); } catch(e) { importedList = []; }
@@ -247,7 +252,6 @@ function filtered(){
   const q = document.getElementById('q').value.trim();
   const cat = document.getElementById('fCategory').value;
   const pf = document.getElementById('fPlatform').value;
-  const pref = document.getElementById('fPrefecture').value;
   const sh = document.getElementById('fShrink').value;
   const free = document.getElementById('fFree').checked;
   const today = document.getElementById('fToday').checked;
@@ -258,7 +262,7 @@ function filtered(){
     if (q && !((it.store + ' ' + it.title).includes(q))) return false;
     if (cat && it.category !== cat) return false;
     if (pf && it.platform !== pf) return false;
-    if (pref && it.prefecture !== pref) return false;
+    if (selectedPrefs.size && !selectedPrefs.has(it.prefecture)) return false;
     if (sh && it.shrink !== sh) return false;
     if (free && it.eligibility !== '条件なし') return false;
     if (today) { const info = dlInfo(it); if (!(dl && info.cls === 'today')) return false; }
@@ -352,7 +356,7 @@ document.getElementById('overlay').addEventListener('click', e => { if (e.target
 const tabB = document.getElementById('tabBoard'), tabL = document.getElementById('tabList');
 tabB.addEventListener('click', () => { tabB.classList.add('on'); tabL.classList.remove('on'); document.getElementById('board').classList.remove('hidden'); document.getElementById('list').classList.add('hidden'); });
 tabL.addEventListener('click', () => { tabL.classList.add('on'); tabB.classList.remove('on'); document.getElementById('list').classList.remove('hidden'); document.getElementById('board').classList.add('hidden'); });
-['q','fCategory','fPlatform','fPrefecture','fShrink','fFree','fToday'].forEach(id => {
+['q','fCategory','fPlatform','fShrink','fFree','fToday'].forEach(id => {
   document.getElementById(id).addEventListener('input', render);
   document.getElementById(id).addEventListener('change', render);
 });
@@ -564,7 +568,19 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
   document.getElementById('fCategory').innerHTML = '<option value="">カテゴリ：すべて</option>' + cats.map(c => '<option>' + c + '</option>').join('');
   document.getElementById('fPlatform').innerHTML = '<option value="">応募先：すべて</option>' + pfs.map(c => '<option>' + c + '</option>').join('');
   const prefs = [...new Set(items.map(i => i.prefecture).filter(Boolean))].sort();
-  document.getElementById('fPrefecture').innerHTML = '<option value="">エリア：すべて</option>' + prefs.map(c => '<option>' + c + '</option>').join('');
+  const chipsEl = document.getElementById('prefChips');
+  chipsEl.innerHTML = '<button data-pref="" class="on">エリア：すべて</button>' +
+    prefs.map(c => '<button data-pref="' + c + '">' + c + '</button>').join('');
+  chipsEl.querySelectorAll('[data-pref]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.pref;
+    if (!v) selectedPrefs.clear();
+    else if (selectedPrefs.has(v)) selectedPrefs.delete(v);
+    else selectedPrefs.add(v);
+    chipsEl.querySelectorAll('[data-pref]').forEach(x => {
+      x.classList.toggle('on', x.dataset.pref ? selectedPrefs.has(x.dataset.pref) : selectedPrefs.size === 0);
+    });
+    render();
+  }));
   render();
   const h = location.hash.replace('#','');
   if (h && items.some(i => i.id === h)) openDetail(h);
