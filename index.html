@@ -7,7 +7,7 @@
 <meta name="description" content="ポケモンカード等の無料抽選だけを集約。商品状態・応募資格をタグで確認して、応募状況まで管理できるボード。">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --bg:#10131a; --panel:#171b26; --panel2:#1e2434; --line:#2a3042; --text:#e8eaf0; --sub:#9aa3b5; --accent:#ffb02e; --red:#ff5d5d; --green:#3ecf8e; --blue:#4da3ff; }
+  :root { --bg:#10131a; --panel:#171b26; --panel2:#1e2434; --line:#2a3042; --text:#e8eaf0; --sub:#b6becd; --accent:#ffb02e; --red:#ff5d5d; --green:#3ecf8e; --blue:#4da3ff; }
   body { font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; background: var(--bg); color: var(--text); padding: 12px; max-width: 1200px; margin: 0 auto; }
   header h1 { font-size: 20px; }
   header .tagline { color: var(--sub); font-size: 13px; margin: 4px 0 2px; }
@@ -18,7 +18,7 @@
   .controls input[type="search"], .controls select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
   .controls input[type="search"] { flex: 1 1 180px; }
   .controls label.check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); padding: 4px 2px; }
-  .viewtabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .viewtabs { display: flex; gap: 8px; margin-bottom: 12px; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 40; }
   .viewtabs button, .colhead .cnt { font: inherit; }
   .viewtabs button { background: var(--panel2); color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; font-size: 14px; cursor: pointer; }
   .viewtabs button.on { background: var(--accent); color: #1a1206; border-color: var(--accent); font-weight: 700; }
@@ -26,10 +26,10 @@
   .summary b { color: var(--accent); font-size: 16px; }
   /* board */
   .board { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x proximity; }
-  .col { flex: 0 0 270px; max-width: 82vw; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; scroll-snap-align: start; min-height: 120px; }
+  .col { flex: 0 0 270px; max-width: 82vw; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px; scroll-snap-align: start; align-self: flex-start; }
   .colhead { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
   .colhead .cnt { background: var(--panel2); border-radius: 999px; padding: 1px 9px; font-size: 12px; color: var(--sub); }
-  .empty { color: var(--sub); font-size: 12px; text-align: center; padding: 14px 0; }
+  .empty { color: var(--sub); font-size: 12px; text-align: center; padding: 6px 0; }
   /* card */
   .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
   .card .store { font-size: 12px; color: var(--sub); }
@@ -91,6 +91,7 @@
   <p class="tagline">無料で応募できる抽選だけを集約。商品状態と応募資格をタグで確認して、自分の応募状況まで管理できます。</p>
   <p class="updated" id="updatedAt"></p>
 </header>
+<div id="todayCard" style="background:var(--panel);border:1px solid var(--red);border-radius:12px;padding:12px;margin-bottom:12px"></div>
 
 <details class="policy">
   <summary>掲載ポリシー（無料抽選のみ掲載）</summary>
@@ -114,8 +115,8 @@
 </details>
 
 <div class="viewtabs">
-  <button id="tabBoard" class="on">📋 ボード（応募管理）</button>
-  <button id="tabList">📅 一覧（締切順）</button>
+  <button id="tabBoard" class="on">📋 ボード</button>
+  <button id="tabList">📅 締切順</button>
   <button id="tabGroup">📦 商品別</button>
 </div>
 
@@ -255,7 +256,7 @@ function tagHtml(it){
   cond('応募コード', it.code, ['不要']);
   if (it.eligibility) {
     const free = it.eligibility === '条件なし';
-    t.push('<span class="tag ' + (free ? 'good' : '') + '">資格：' + it.eligibility + '</span>');
+    t.push(free ? '<span class="tag good">✅応募条件なし</span>' : '<span class="tag">⚠応募条件あり</span>');
   }
   if (it.platform) t.push('<span class="tag">' + it.platform + '</span>');
   return t.join('');
@@ -296,7 +297,7 @@ function cardHtml(it){
   return '<div class="card" data-open="' + it.id + '">' +
     '<div class="store">' + (it.prefecture ? '<span class="pref">' + it.prefecture + '</span>' : '') + it.store + '</div>' +
     '<div class="title">' + it.title + '</div>' +
-    (it.price && it.price !== '不明' ? '<div class="price">' + it.price + '</div>' : '') +
+    (it.price && it.price !== '不明' && it.price !== '0円' ? '<div class="price">' + it.price + '</div>' : '') +
     '<div class="dl ' + info.cls + '">' + info.text + '</div>' +
     '<div class="tags">' + tagHtml(it) + '</div>' +
     (moves ? '<div class="moves">' + moves + '</div>' : '') +
@@ -329,6 +330,20 @@ function render(){
   const todayCnt = list.filter(it => dlInfo(it).cls === 'today').length;
   const in3Cnt = list.filter(it => { const dl = parseDl(it); return dl && dl - now <= 3 * 24 * 3600 * 1000; }).length;
   const freeCnt = list.filter(it => it.eligibility === '条件なし' || it.code === '不要').length;
+  const allActive = items.filter(it => { const dl = parseDl(it); return !dl || dl > now; });
+  const todayAll = allActive.filter(it => dlInfo(it).cls === 'today');
+  const todayUnapplied = todayAll.filter(it => statusOf(it) === 'undecided');
+  const in3h = todayAll.filter(it => { const dl = parseDl(it); return dl && dl - now <= 3 * 3600 * 1000; });
+  document.getElementById('todayCard').innerHTML =
+    '<div style="font-size:16px;font-weight:700">🔥 本日締切 ' + todayAll.length + '件' +
+    (todayUnapplied.length ? '（未応募 ' + todayUnapplied.length + '件）' : '') + '</div>' +
+    (in3h.length ? '<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:2px">⏰ あと3時間以内 ' + in3h.length + '件</div>' : '') +
+    '<button id="todayOnlyBtn" style="margin-top:8px;background:var(--accent);color:#1a1206;border:none;font-weight:700;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer">本日締切だけ見る</button>';
+  document.getElementById('todayOnlyBtn').addEventListener('click', () => {
+    document.getElementById('fToday').checked = true;
+    showView('list');
+    render();
+  });
   document.getElementById('summary').innerHTML =
     '受付中 <b>' + list.length + '</b> 件' +
     (todayCnt ? ' ／ 🔥本日締切 <b>' + todayCnt + '</b> 件' : '') +
@@ -388,7 +403,7 @@ function downloadIcs(list, filename){
   URL.revokeObjectURL(a.href);
 }
 
-function row(k, v){ return v ? '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>' : ''; }
+function row(k, v){ return (v && v !== '不明' && v !== '0円') ? '<div class="row"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>' : ''; }
 function openDetail(id){
   const it = items.find(x => x.id === id); if (!it) return;
   const info = dlInfo(it);
@@ -413,9 +428,14 @@ function openDetail(id){
     (parseDl(it) ? '<button class="apply" id="icsOne" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">📅 締切をカレンダーに追加</button>' : '') +
     '<p class="src">出典：' + (it.sourceUrl ? '<a href="' + it.sourceUrl + '" target="_blank" rel="noopener">' + it.sourceUrl + '</a>' : '未取得') +
     (it.checkedAt ? '<br>情報確認日時：' + it.checkedAt : '') + '</p>' +
-    '<div class="statusbtns">' + btns + '</div>';
+    (st === 'undecided' ? '<button class="apply" id="appliedBtn">応募済みにする</button>' : '') +
+    '<div class="statusbtns">' + btns + '</div>' +
+    '<button class="apply" id="closeSheetBottom" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">閉じる</button>';
   document.getElementById('overlay').classList.add('open');
   document.getElementById('closeSheet').addEventListener('click', closeDetail);
+  document.getElementById('closeSheetBottom').addEventListener('click', closeDetail);
+  const ab = document.getElementById('appliedBtn');
+  if (ab) ab.addEventListener('click', () => { setStatus(id, 'applied'); openDetail(id); });
   document.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { setStatus(id, b.dataset.st); openDetail(id); }));
   const icsBtn = document.getElementById('icsOne');
   if (icsBtn) icsBtn.addEventListener('click', () => downloadIcs([it], 'lottery-' + it.id + '.ics'));
