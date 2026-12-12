@@ -64,10 +64,17 @@
   .closebtn { float: right; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
   footer { color: var(--sub); font-size: 12px; line-height: 1.8; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
   .hidden { display: none !important; }
+  .pref { display:inline-block; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:0 7px; font-size:11px; color:var(--text); margin-right:6px; }
+  .card .price.na { color:var(--sub); font-weight:400; font-size:12px; }
+  .coltabs { display:flex; gap:6px; overflow-x:auto; margin-bottom:10px; padding-bottom:2px; }
+  .coltabs button { flex:0 0 auto; background:var(--panel2); color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12px; cursor:pointer; }
+  details.policy summary { cursor:pointer; color:var(--text); font-weight:700; }
+  .banner-close { float:right; background:transparent; border:1px solid #1a1206; color:#1a1206; border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer; }
 </style>
 </head>
 <body>
-<div style="background:#f5a623;color:#1a1206;padding:14px 16px;font-size:14px;line-height:1.7">
+<div id="moveBanner" style="background:#f5a623;color:#1a1206;padding:14px 16px;font-size:14px;line-height:1.7">
+  <button class="banner-close" id="bannerClose">× 閉じる</button>
   <div style="max-width:1100px;margin:0 auto">
     <strong style="font-size:16px">新しいサイトを公開しました！</strong><br>
     ポケカ抽選ボードの新しいサイトはこちらです。応募状況のデータは自動では引き継がれません。旧サイトでバックアップを書き出し、新サイトで取り込んでください。<br>
@@ -82,14 +89,16 @@
   <p class="updated" id="updatedAt"></p>
 </header>
 
-<div class="policy">
+<details class="policy">
+  <summary>掲載ポリシー（無料抽選のみ掲載）</summary>
   <b>掲載ポリシー：</b>掲載するのは<b>応募が無料</b>の抽選のみです。参加費・課金や、応募資格として購入額・購入履歴が必須の抽選は掲載しません（当選後の商品購入は通常の販売として扱います）。情報は一次情報（公式ページ・応募ページ）で確認し、確認日時と出典を各抽選に表示します。<b>締切・条件は応募前に各店で最終確認をしてください。</b>
-</div>
+</details>
 
 <div class="controls">
   <input type="search" id="q" placeholder="店名・商品名で検索">
   <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
   <select id="fPlatform"><option value="">応募先：すべて</option></select>
+  <select id="fPrefecture"><option value="">エリア：すべて</option></select>
   <select id="fShrink">
     <option value="">シュリンク：すべて</option>
     <option value="そのまま">そのまま（外さない）</option>
@@ -106,6 +115,7 @@
 </div>
 
 <p class="summary" id="summary"></p>
+<div class="coltabs" id="coltabs"></div>
 
 <main>
   <div class="board" id="board"></div>
@@ -206,15 +216,18 @@ function dlInfo(it){
   const days = jstDayNum(d) - jstDayNum(now);
   const fmt = jstFmt(d);
   if (d < now) return { text:'締切：' + fmt + '（終了）', cls:'', expired:true };
-  if (days === 0) return { text:'⏰ 本日締切 ' + fmt, cls:'today', expired:false };
-  if (days === 1) return { text:'明日締切 ' + fmt, cls:'soon', expired:false };
+  const remainMs = d - now;
+  const remain = remainMs < 48*3600*1000
+    ? '（あと約' + Math.floor(remainMs/3600000) + '時間' + Math.floor((remainMs%3600000)/60000) + '分）' : '';
+  if (days === 0) return { text:'⏰ 本日締切 ' + fmt + remain, cls:'today', expired:false };
+  if (days === 1) return { text:'明日締切 ' + fmt + remain, cls:'soon', expired:false };
   return { text:'締切：' + fmt + '（あと' + days + '日）', cls:'', expired:false };
 }
 
 function tagHtml(it){
   const t = [];
   const cond = (label, val, goodVals) => {
-    if (val === undefined || val === null || val === '') return;
+    if (val === undefined || val === null || val === '' || val === '不明') return; // 不明は詳細画面のみ
     const cls = goodVals.includes(val) ? 'good' : (val === '不明' ? '' : 'warn');
     t.push('<span class="tag ' + cls + '">' + label + '：' + val + '</span>');
   };
@@ -227,7 +240,6 @@ function tagHtml(it){
     t.push('<span class="tag ' + (free ? 'good' : '') + '">資格：' + it.eligibility + '</span>');
   }
   if (it.platform) t.push('<span class="tag">' + it.platform + '</span>');
-  if (it.prefecture) t.push('<span class="tag">' + it.prefecture + '</span>');
   return t.join('');
 }
 
@@ -235,6 +247,7 @@ function filtered(){
   const q = document.getElementById('q').value.trim();
   const cat = document.getElementById('fCategory').value;
   const pf = document.getElementById('fPlatform').value;
+  const pref = document.getElementById('fPrefecture').value;
   const sh = document.getElementById('fShrink').value;
   const free = document.getElementById('fFree').checked;
   const today = document.getElementById('fToday').checked;
@@ -245,6 +258,7 @@ function filtered(){
     if (q && !((it.store + ' ' + it.title).includes(q))) return false;
     if (cat && it.category !== cat) return false;
     if (pf && it.platform !== pf) return false;
+    if (pref && it.prefecture !== pref) return false;
     if (sh && it.shrink !== sh) return false;
     if (free && it.eligibility !== '条件なし') return false;
     if (today) { const info = dlInfo(it); if (!(dl && info.cls === 'today')) return false; }
@@ -264,9 +278,9 @@ function cardHtml(it){
   if (fl) moves += '<button class="primary" data-move="' + it.id + ':' + fl.next + '">' + fl.nextLabel + '</button>';
   if (!['skipped','lost','closed'].includes(cur)) moves += '<button data-move="' + it.id + ':skipped">見送り</button>';
   return '<div class="card" data-open="' + it.id + '">' +
-    '<div class="store">' + it.store + (it.prefecture ? '（' + it.prefecture + '）' : '') + '</div>' +
+    '<div class="store">' + (it.prefecture ? '<span class="pref">' + it.prefecture + '</span>' : '') + it.store + '</div>' +
     '<div class="title">' + it.title + '</div>' +
-    (it.price ? '<div class="price">' + it.price + '</div>' : '') +
+    (it.price && it.price !== '不明' ? '<div class="price">' + it.price + '</div>' : '<div class="price na">価格：記載なし</div>') +
     '<div class="dl ' + info.cls + '">' + info.text + '</div>' +
     '<div class="tags">' + tagHtml(it) + '</div>' +
     (moves ? '<div class="moves">' + moves + '</div>' : '') +
@@ -281,9 +295,17 @@ function render(){
   const board = document.getElementById('board');
   board.innerHTML = COLUMNS.map(c => {
     const col = list.filter(it => c.members.includes(statusOf(it)));
-    return '<section class="col"><div class="colhead"><span>' + c.label + '</span><span class="cnt">' + col.length + '</span></div>' +
+    return '<section class="col" id="col-' + c.id + '"><div class="colhead"><span>' + c.label + '</span><span class="cnt">' + col.length + '</span></div>' +
       (col.length ? col.map(cardHtml).join('') : '<div class="empty">なし</div>') + '</section>';
   }).join('');
+  document.getElementById('coltabs').innerHTML = COLUMNS.map(c => {
+    const n = list.filter(it => c.members.includes(statusOf(it))).length;
+    return '<button data-col="' + c.id + '">' + c.label + '（' + n + '）</button>';
+  }).join('');
+  document.querySelectorAll('[data-col]').forEach(b => b.addEventListener('click', () => {
+    const el = document.getElementById('col-' + b.dataset.col);
+    if (el) el.scrollIntoView({ behavior:'smooth', inline:'start', block:'nearest' });
+  }));
   document.getElementById('list').innerHTML =
     list.length ? list.map(cardHtml).join('') : '<div class="empty">条件に合う抽選がありません</div>';
   document.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', e => {
@@ -330,7 +352,7 @@ document.getElementById('overlay').addEventListener('click', e => { if (e.target
 const tabB = document.getElementById('tabBoard'), tabL = document.getElementById('tabList');
 tabB.addEventListener('click', () => { tabB.classList.add('on'); tabL.classList.remove('on'); document.getElementById('board').classList.remove('hidden'); document.getElementById('list').classList.add('hidden'); });
 tabL.addEventListener('click', () => { tabL.classList.add('on'); tabB.classList.remove('on'); document.getElementById('list').classList.remove('hidden'); document.getElementById('board').classList.add('hidden'); });
-['q','fCategory','fPlatform','fShrink','fFree','fToday'].forEach(id => {
+['q','fCategory','fPlatform','fPrefecture','fShrink','fFree','fToday'].forEach(id => {
   document.getElementById(id).addEventListener('input', render);
   document.getElementById(id).addEventListener('change', render);
 });
@@ -529,6 +551,11 @@ document.getElementById('expBtn').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
 });
 
+if (localStorage.getItem('pkb_banner_closed_v1')) document.getElementById('moveBanner').style.display = 'none';
+document.getElementById('bannerClose').addEventListener('click', () => {
+  document.getElementById('moveBanner').style.display = 'none';
+  try { localStorage.setItem('pkb_banner_closed_v1', '1'); } catch(e) {}
+});
 fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
   items = data.items || [];
   if (data.updatedAt) document.getElementById('updatedAt').textContent = '最終更新：' + data.updatedAt;
@@ -536,6 +563,8 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
   const pfs = [...new Set(items.map(i => i.platform).filter(Boolean))];
   document.getElementById('fCategory').innerHTML = '<option value="">カテゴリ：すべて</option>' + cats.map(c => '<option>' + c + '</option>').join('');
   document.getElementById('fPlatform').innerHTML = '<option value="">応募先：すべて</option>' + pfs.map(c => '<option>' + c + '</option>').join('');
+  const prefs = [...new Set(items.map(i => i.prefecture).filter(Boolean))].sort();
+  document.getElementById('fPrefecture').innerHTML = '<option value="">エリア：すべて</option>' + prefs.map(c => '<option>' + c + '</option>').join('');
   render();
   const h = location.hash.replace('#','');
   if (h && items.some(i => i.id === h)) openDetail(h);
