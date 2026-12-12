@@ -1,2 +1,0 @@
-write test by Moka 2026-12-12
-This file verifies connector write access and will be deleted.
