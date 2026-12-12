@@ -26,6 +26,15 @@
   a { color: var(--blue); }
   .back { display: inline-block; margin-bottom: 16px; font-size: 13px; }
   footer { color: var(--sub); font-size: 12px; line-height: 1.8; margin-top: 36px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .quiz { background: var(--panel); border: 1px solid var(--accent); border-radius: 12px; padding: 16px; margin: 18px 0; }
+  .quiz .q { font-weight: 700; font-size: 16px; margin-bottom: 10px; }
+  .quiz .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .quiz .opts button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 9px 18px; font-size: 14px; cursor: pointer; }
+  .quiz .opts button:hover { border-color: var(--accent); }
+  .quiz .step { color: var(--sub); font-size: 12px; margin-bottom: 4px; }
+  .quiz .result { background: var(--panel2); border-radius: 10px; padding: 14px 16px; margin-top: 6px; }
+  .quiz .result .name { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  .quiz .again { margin-top: 12px; background: transparent; color: var(--sub); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; }
   .pr { font-size: 11px; color: var(--sub); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-right: 6px; }
 </style>
 </head>
@@ -33,6 +42,14 @@
 <a class="back" href="./">← ポケカ抽選ボードに戻る</a>
 <h1>スリーブの選び方<br>サイズと用途を、はじめての人向けに全部説明します</h1>
 <p class="lead">抽選に当たってカードを手に入れたら、次に必要になるのがスリーブ（カードを入れる透明な袋）です。でも売り場に行くと種類が多すぎて、どれを買えばいいか分からない。しかもゲームごとにサイズが違います。このページでは「自分のカードには、どのスリーブを買えばいいのか」が分かるように、順番に説明します。</p>
+
+
+<div class="quiz" id="quiz">
+  <div class="step" id="quizStep"></div>
+  <div class="q" id="quizQ"></div>
+  <div class="opts" id="quizOpts"></div>
+  <div id="quizResult"></div>
+</div>
 
 <h2>1. まずサイズ。ゲームごとにカードの大きさが違います</h2>
 <p>いちばん大事なのはここです。カードの大きさはゲームによって決まっていて、大きく2種類あります。</p>
@@ -117,5 +134,84 @@
   <p>本ページは非公式の解説ページです。大会のスリーブ規定は各ゲームの公式ルールをご確認ください。PSAの提出方法は申込時点の公式案内が正本です。</p>
   <p><a href="./">ポケカ抽選ボード</a>｜無料で応募できる抽選だけを集約し、応募状況まで管理できるボードです。</p>
 </footer>
+
+<script>
+const QUIZ = [
+  { key:'game', q:'カードの種類は？', opts:[
+    { v:'regular', label:'ポケモンカード' },
+    { v:'regular', label:'ワンピースカード' },
+    { v:'small',   label:'遊戯王' },
+  ]},
+  { key:'use', q:'用途は何ですか？', opts:[
+    { v:'save', label:'保存・コレクション' },
+    { v:'play', label:'プレイ用（対戦デッキ）' },
+    { v:'psa',  label:'PSA鑑定に出す' },
+  ]},
+  { key:'fit', q:'フィット感の好みは？', opts:[
+    { v:'tight', label:'ピッタリ（すっきり）' },
+    { v:'loose', label:'大きめ（出し入れ楽）' },
+    { v:'auto',  label:'おまかせ' },
+  ]},
+];
+let quizAns = {}, quizIdx = 0;
+function quizRender(){
+  const stepEl = document.getElementById('quizStep');
+  const qEl = document.getElementById('quizQ');
+  const optsEl = document.getElementById('quizOpts');
+  const resEl = document.getElementById('quizResult');
+  resEl.innerHTML = '';
+  if (quizIdx >= QUIZ.length || (quizAns.use === 'psa' && quizIdx >= 2)) {
+    stepEl.textContent = 'おすすめ';
+    qEl.textContent = 'あなたにおすすめのスリーブはこれです';
+    optsEl.innerHTML = '';
+    resEl.innerHTML = quizResultHtml() +
+      '<button class="again" onclick="quizReset()">最初からやり直す</button>';
+    return;
+  }
+  const cur = QUIZ[quizIdx];
+  stepEl.textContent = '質問 ' + (quizIdx + 1) + ' / ' + (quizAns.use === 'psa' ? 2 : 3);
+  qEl.textContent = cur.q;
+  optsEl.innerHTML = cur.opts.map((o, i) =>
+    '<button onclick="quizPick(' + i + ')">' + o.label + '</button>').join('');
+}
+function quizPick(i){
+  const cur = QUIZ[quizIdx];
+  quizAns[cur.key] = cur.opts[i].v;
+  quizIdx++;
+  quizRender();
+}
+function quizReset(){ quizAns = {}; quizIdx = 0; quizRender(); }
+function quizResultHtml(){
+  const size = quizAns.game === 'small'
+    ? { name:'スモールサイズ（遊戯王用）', card:'59×86mm', tight:'60×87mm前後', loose:'62×89mm前後' }
+    : { name:'レギュラーサイズ（ポケカ・ワンピース用）', card:'63×88mm', tight:'64×89mm前後', loose:'66×91mm前後' };
+  let name, body, keyword;
+  if (quizAns.use === 'psa') {
+    name = '柔らかい透明スリーブ（' + size.name + '）＋ カードセイバー';
+    body = 'PSA提出の推奨セットです。まず柔らかい透明スリーブに入れ、それをカードセイバー（半硬質ケース）に入れて送ります。硬いトップローダーは出し入れで傷めるおそれがあるため使わないでください。スリーブはピッタリすぎない、少しゆとりのあるタイプが向いています。';
+    keyword = 'カードセイバー PSA';
+  } else if (quizAns.use === 'play') {
+    const fit = quizAns.fit === 'tight' ? 'ピッタリ寄り（' + size.tight + '）' : '大きめ（' + size.loose + '）';
+    name = 'プレイ用マットスリーブ（' + size.name + '・' + fit + '）';
+    body = '裏面が透けない不透明タイプで、マット加工のものがおすすめです。シャッフルしやすく、大会ルール（裏からカードが判別できないこと）にも対応します。' +
+      (quizAns.fit === 'tight'
+        ? 'ピッタリ寄りはデッキがすっきりしますが、シャッフルで角が傷みやすいので耐久性のあるものを選んでください。'
+        : '大きめは出し入れとシャッフルが楽です。二重スリーブにする場合は内側に横入れインナーを組み合わせてください。');
+    keyword = (quizAns.game === 'small' ? '遊戯王' : 'ポケカ') + ' スリーブ マット プレイ用';
+  } else {
+    if (quizAns.fit === 'loose') {
+      name = '透明スリーブ大きめ（' + size.name + '・' + size.loose + '）';
+      body = '出し入れが楽な大きめタイプです。頻繁に取り出して眺めたいコレクション向き。保管はストレージに立てて、直射日光と湿気を避けてください。高額カードはマグネットローダーとの二重保管が安心です。';
+    } else {
+      name = '透明インナースリーブ（' + size.name + '・' + size.tight + '）';
+      body = 'カードにぴったり沿うピッタリタイプです。見た目がすっきりして、長期保管向き。入れるときは角を引っかけないよう、ゆっくり滑り込ませてください。二重スリーブの内側としても使えます（横入れタイプが定番です）。';
+    }
+    keyword = (quizAns.game === 'small' ? '遊戯王' : 'ポケカ') + ' インナースリーブ 透明';
+  }
+  return '<div class="result"><div class="name">' + name + '</div><p style="margin:0">' + body + '</p>' +
+    '<p style="margin:10px 0 0;color:var(--sub);font-size:13px">探すときの検索キーワード例：「' + keyword + '」</p></div>';
+}
+quizRender();
+</script>
 </body>
 </html>
