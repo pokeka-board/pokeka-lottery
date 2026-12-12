@@ -35,6 +35,7 @@
   .quiz .result { background: var(--panel2); border-radius: 10px; padding: 14px 16px; margin-top: 6px; }
   .quiz .result .name { font-size: 16px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
   .quiz .again { margin-top: 12px; background: transparent; color: var(--sub); border: 1px solid var(--line); border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; }
+  .buybtn { display:inline-block; background:#bf0000; color:#fff !important; font-weight:700; border-radius:999px; padding:10px 22px; text-decoration:none; font-size:14px; margin-top:12px; }
   .pr { font-size: 11px; color: var(--sub); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-right: 6px; }
 </style>
 </head>
@@ -131,6 +132,7 @@
 <p>スリーブは消耗品です。傷んだら交換する前提で、まずは用途に合ったものを1種類買ってみてください。使ってみると、滑り具合や入れやすさの好みが分かってきます。</p>
 
 <footer>
+  <p>本ページにはアフィリエイト広告（PR）が含まれます。リンク先で購入されると、運営者に報酬が入る場合があります。</p>
   <p>本ページは非公式の解説ページです。大会のスリーブ規定は各ゲームの公式ルールをご確認ください。PSAの提出方法は申込時点の公式案内が正本です。</p>
   <p><a href="./">ポケカ抽選ボード</a>｜無料で応募できる抽選だけを集約し、応募状況まで管理できるボードです。</p>
 </footer>
@@ -181,6 +183,11 @@ function quizPick(i){
   quizRender();
 }
 function quizReset(){ quizAns = {}; quizIdx = 0; quizRender(); }
+const AFF_LINKS = {
+  save: 'https://hb.afl.rakuten.co.jp/ichiba/5acb7fd3.c5f7cb7d.5acb7fd4.d4a70262/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fwonder-price-r%2F452108600171-3%2F&link_type=hybrid_url&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D',
+  play: 'https://hb.afl.rakuten.co.jp/ichiba/5acb7fd3.c5f7cb7d.5acb7fd4.d4a70262/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fwonder-price-r%2Fd250522-9145-2%2F&link_type=hybrid_url&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D',
+  psa: 'https://hb.afl.rakuten.co.jp/ichiba/5acb867b.5cd3da65.5acb867c.eb5f4351/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fglow-bear%2Fcardsaver1%2F&link_type=hybrid_url&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D',
+};
 function quizResultHtml(){
   const size = quizAns.game === 'small'
     ? { name:'スモールサイズ（遊戯王用）', card:'59×86mm', tight:'60×87mm前後', loose:'62×89mm前後' }
@@ -225,7 +232,8 @@ function quizResultHtml(){
       '<p style="margin:6px 0 0;color:var(--sub);font-size:12px">価格は目安です。購入前に販売ページでご確認ください。</p>'
     : '';
   return '<div class="result"><div class="name">' + name + '</div><p style="margin:0">' + body + '</p>' + prodHtml +
-    '<p style="margin:10px 0 0;color:var(--sub);font-size:13px">探すときの検索キーワード例：「' + keyword + '」</p></div>';
+    '<p style="margin:10px 0 0;color:var(--sub);font-size:13px">探すときの検索キーワード例：「' + keyword + '」</p>' +
+    '<span class="pr">PR</span><a class="buybtn" href="' + AFF_LINKS[quizAns.use] + '" target="_blank" rel="nofollow sponsored noopener">楽天市場で見る</a></div>';
 }
 quizRender();
 </script>
