@@ -108,7 +108,6 @@
     <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
     <select id="fPlatform"><option value="">応募プラットフォーム：すべて</option></select>
     <label class="check"><input type="checkbox" id="fFree"> 応募条件なしのみ</label>
-    <label class="check"><input type="checkbox" id="fToday"> 本日締切のみ</label>
   </div>
   <div class="prefchips" id="prefChips"></div>
   <div class="prefchips" id="stateChips"></div>
@@ -262,12 +261,13 @@ function tagHtml(it){
   return t.join('');
 }
 
+let todayOnly = false;
 function filtered(){
   const q = document.getElementById('q').value.trim();
   const cat = document.getElementById('fCategory').value;
   const pf = document.getElementById('fPlatform').value;
   const free = document.getElementById('fFree').checked;
-  const today = document.getElementById('fToday').checked;
+  const today = todayOnly;
   const now = new Date();
   return items.filter(it => {
     const dl = parseDl(it);
@@ -338,10 +338,10 @@ function render(){
     '<div style="font-size:16px;font-weight:700">🔥 本日締切 ' + todayAll.length + '件' +
     (todayUnapplied.length ? '（未応募 ' + todayUnapplied.length + '件）' : '') + '</div>' +
     (in3h.length ? '<div style="color:var(--red);font-size:13px;font-weight:700;margin-top:2px">⏰ あと3時間以内 ' + in3h.length + '件</div>' : '') +
-    '<button id="todayOnlyBtn" style="margin-top:8px;background:var(--accent);color:#1a1206;border:none;font-weight:700;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer">本日締切だけ見る</button>';
+    '<button id="todayOnlyBtn" style="margin-top:8px;background:' + (todayOnly ? 'var(--panel2)' : 'var(--accent)') + ';color:' + (todayOnly ? 'var(--text)' : '#1a1206') + ';border:1px solid var(--line);font-weight:700;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer">' + (todayOnly ? '✕ 本日締切のみ表示中（解除する）' : '本日締切だけ見る') + '</button>';
   document.getElementById('todayOnlyBtn').addEventListener('click', () => {
-    document.getElementById('fToday').checked = true;
-    showView('list');
+    todayOnly = !todayOnly;
+    if (todayOnly) showView('list');
     render();
   });
   document.getElementById('summary').innerHTML =
@@ -457,7 +457,7 @@ function showView(v){
 tabB.addEventListener('click', () => showView('board'));
 tabL.addEventListener('click', () => showView('list'));
 tabG.addEventListener('click', () => showView('group'));
-['q','fCategory','fPlatform','fFree','fToday'].forEach(id => {
+['q','fCategory','fPlatform','fFree'].forEach(id => {
   document.getElementById(id).addEventListener('input', render);
   document.getElementById(id).addEventListener('change', render);
 });
