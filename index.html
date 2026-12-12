@@ -172,7 +172,7 @@ let selectedPrefs = new Set(); // エリア複数選択（空=すべて）
 let excludedStates = new Set(); // 商品状態の除外（複数選択）
 const STATE_FILTERS = [
   { id:'shrinkUnknown', label:'シュリンク記載なし', test: it => !it.shrink || it.shrink === '不明' },
-  { id:'shrinkNone',    label:'シュリンクなし',     test: it => it.shrink === '破く' },
+  { id:'shrinkNone',    label:'シュリンクなし・テープカット', test: it => it.shrink === '破く' || it.shrink === 'テープカット' },
   { id:'periperiNone',  label:'ペリペリなし',       test: it => it.periperi === 'なし' || it.periperi === '破く' },
   { id:'boxNone',       label:'箱無し',             test: it => ['もらえない','なし','無し'].includes(it.box) },
 ];
@@ -238,7 +238,8 @@ function tagHtml(it){
     const cls = goodVals.includes(val) ? 'good' : (val === '不明' ? '' : 'warn');
     t.push('<span class="tag ' + cls + '">' + label + '：' + val + '</span>');
   };
-  cond('シュリンク', it.shrink, ['そのまま']);
+  if (it.shrink === 'テープカット') t.push('<span class="tag warn">テープカット</span>');
+  else cond('シュリンク', it.shrink, ['そのまま']);
   cond('ペリペリ', it.periperi, ['そのまま']);
   cond('箱', it.box, ['もらえる']);
   cond('応募コード', it.code, ['不要']);
