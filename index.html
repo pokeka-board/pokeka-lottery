@@ -32,6 +32,11 @@
   .empty { color: var(--sub); font-size: 12px; text-align: center; padding: 6px 0; }
   /* card */
   .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
+  .card-row { display: flex; gap: 10px; align-items: flex-start; }
+  .card-main { flex: 1; min-width: 0; }
+  .card-thumb { flex: 0 0 80px; width: 80px; height: 80px; display: flex; gap: 2px; }
+  .card-thumb img { width: 100%; height: 80px; object-fit: cover; border-radius: 8px; background: var(--panel); display: block; }
+  .card-thumb.dual img { width: calc(50% - 1px); }
   .card .store { font-size: 12px; color: var(--sub); }
   .card .title { font-size: 14px; font-weight: 700; line-height: 1.45; margin: 2px 0 4px; }
   .card .price { font-size: 13px; color: var(--accent); font-weight: 700; }
@@ -290,6 +295,34 @@ function filtered(){
   });
 }
 
+// 商品パッケージ画像（公式サイトの画像URLをホットリンク。2026-12-13に各公式商品ページで確認）
+// 上から順に判定するので、具体的な商品名（プレミアムデッキセット等）を汎用名より先に置くこと。
+const PRODUCT_IMAGES = [
+  [/プレミアムデッキセット/, '30th CELEBRATION プレミアムデッキセット エーフィ・ブラッキー', 'https://www.30th.pokemon-card.com/images/mf/thumb_16471c73.webp'],
+  [/カードセット|セレブレーションセット/, '30th CELEBRATION カードセット', 'https://www.30th.pokemon-card.com/images/cardset/thumb_5eedde47.webp'],
+  [/30th\s*CELEBRATION|Celebration Expansion|30thセレブレーション/i, '30th CELEBRATION 拡張パック', 'https://www.30th.pokemon-card.com/images/m6a/m6a_pillow_4f272152.webp'],
+  [/ハドウシーカー/, 'ハドウシーカー', 'https://www.pokemon-card.com/ex/m7/assets/images/product_pack_kmqoi.webp'],
+  [/スタートデッキ100/, 'スタートデッキ100 バトルコレクション', 'https://www.pokemon-card.com/ex/mc/assets/images/home/image_package.png'],
+  [/ストームエメラルダ/, 'ストームエメラルダ', 'https://www.pokemon-card.com/ex/m6/assets/images/product_pack-f5i4dgqs.png'],
+  [/ニンジャスピナー/, 'ニンジャスピナー', 'https://www.pokemon-card.com/ex/m4/assets/images/product-img-01-4gmgu.png'],
+  [/ムニキスゼロ/, 'ムニキスゼロ', 'https://www.pokemon-card.com/ex/m3/assets/images/product-img-01.png'],
+  [/インフェルノX/, 'インフェルノX', 'https://www.pokemon-card.com/ex/m2/assets/images/product-img-01.png'],
+  [/砂漠の王女/, 'スタートデッキ 砂漠の王女と海賊たち', 'https://www.onepiece-cardgame.com/onepiececg/bccard/jp/products/2026/10/14/jKWPZOgHE72Eju6H/img_item01.webp'],
+  [/バロックワークス/, 'スタートデッキ バロックワークス', 'https://www.onepiece-cardgame.com/onepiececg/bccard/jp/products/2026/10/14/5CKV9VBLbikxOSoX/img_item01.webp'],
+  [/神の支配|OP-?18/, 'ブースターパック 神の支配', 'https://www.onepiece-cardgame.com/onepiececg/bccard/jp/products/2026/09/17/uqpcLANBkRtwZ4GX/img_item01.webp'],
+  [/世界最強の戦士/, 'ブースターパック 世界最強の戦士', 'https://asia-en.onepiece-cardgame.com/onepiececg/bccard/jp/products/2026/07/09/tcwu3SGNVIoWLZ3o/img_item01.webp'],
+];
+function productThumbHtml(it){
+  let hits = PRODUCT_IMAGES.filter(([re]) => re.test(it.title));
+  if (!hits.length) return '';
+  // ST-37/ST-38 のように2商品が並ぶ案件だけ2枚並べ、それ以外は先頭の1枚
+  const dual = hits.length > 1 && /砂漠の王女/.test(it.title) && /バロックワークス/.test(it.title);
+  hits = dual ? hits.filter(([, name]) => name.startsWith('スタートデッキ')).slice(0, 2) : hits.slice(0, 1);
+  const imgs = hits.map(([, name, url]) =>
+    '<img src="' + url + '" alt="' + name + '" loading="lazy" onerror="this.style.display=\'none\'">').join('');
+  return '<div class="card-thumb' + (hits.length > 1 ? ' dual' : '') + '">' + imgs + '</div>';
+}
+
 function cardHtml(it){
   const info = dlInfo(it);
   const cur = statusOf(it);
@@ -298,11 +331,13 @@ function cardHtml(it){
   if (fl) moves += '<button class="primary" data-move="' + it.id + ':' + fl.next + '">' + fl.nextLabel + '</button>';
   if (!['skipped','lost','closed'].includes(cur)) moves += '<button data-move="' + it.id + ':skipped">見送り</button>';
   return '<div class="card" data-open="' + it.id + '">' +
+    '<div class="card-row">' + productThumbHtml(it) + '<div class="card-main">' +
     '<div class="store">' + (it.prefecture ? '<span class="pref">' + it.prefecture + '</span>' : '') + it.store + '</div>' +
     '<div class="title">' + it.title + '</div>' +
     (it.price && it.price !== '不明' && it.price !== '0円' ? '<div class="price">' + it.price + '</div>' : '') +
     '<div class="dl ' + info.cls + '">' + info.text + '</div>' +
     '<div class="tags">' + tagHtml(it) + '</div>' +
+    '</div></div>' +
     (moves ? '<div class="moves">' + moves + '</div>' : '') +
     '</div>';
 }
