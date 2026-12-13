@@ -110,8 +110,8 @@
   <input type="search" id="q" placeholder="店名・商品名で検索">
 </div>
 <p style="font-size:12px;margin:4px 0"><a href="#backupBox" style="color:var(--blue)">💾 応募状況のバックアップ・機種変更時の引き継ぎはこちら</a></p>
-<details class="filterbox">
-  <summary>絞り込み（カテゴリ・エリア・商品状態など）</summary>
+<details class="filterbox" id="filterBox">
+  <summary id="filterSummary">絞り込み（カテゴリ・エリア・商品状態など）</summary>
   <div class="controls">
     <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
     <select id="fPlatform"><option value="">応募プラットフォーム：すべて</option></select>
@@ -192,7 +192,19 @@ let items = [], statusMap = {}, tsMap = {}, importedList = [], historyList = [];
 let selectedPrefs = new Set(); // エリア複数選択（空=すべて）
 let excludedStates = new Set(); // 商品状態の除外（複数選択）
 const FILTER_KEY = 'pkb_filters_v1';
+function filterCount(){
+  return selectedPrefs.size + excludedStates.size +
+    (document.getElementById('fCategory').value ? 1 : 0) +
+    (document.getElementById('fPlatform').value ? 1 : 0) +
+    (document.getElementById('fFree').checked ? 1 : 0);
+}
+function updateFilterSummary(){
+  const n = filterCount();
+  document.getElementById('filterSummary').textContent =
+    '絞り込み（カテゴリ・エリア・商品状態など）' + (n ? '：' + n + '件適用中' : '');
+}
 function saveFilters(){
+  updateFilterSummary();
   try { localStorage.setItem(FILTER_KEY, JSON.stringify({
     prefs: [...selectedPrefs], excluded: [...excludedStates],
     category: document.getElementById('fCategory').value,
@@ -809,6 +821,8 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
       x.classList.toggle('on', x.dataset.pref ? selectedPrefs.has(x.dataset.pref) : selectedPrefs.size === 0);
     });
     stateEl.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('on', excludedStates.has(b.dataset.state)));
+    updateFilterSummary();
+    if (filterCount()) document.getElementById('filterBox').open = true;
   }
   render();
   const h = location.hash.replace('#','');
