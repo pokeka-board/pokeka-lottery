@@ -344,7 +344,7 @@ function cardHtml(it){
     '<div class="title">' + it.title + '</div>' +
     (it.price && it.price !== '不明' && it.price !== '0円' ? '<div class="price">' + it.price + '</div>' : '') +
     '<div class="dl ' + info.cls + '">' + info.text + '</div>' +
-    '<div class="tags">' + tagHtml(it) + '</div>' +
+    '<div class="tags">' + tagHtml(it) + '</div>' + priceLineHtml(productKey(it)) +
     '</div></div>' +
     (moves ? '<div class="moves">' + moves + '</div>' : '') +
     '</div>';
