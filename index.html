@@ -313,6 +313,11 @@ const PRODUCT_IMAGES = [
   [/世界最強の戦士/, 'ブースターパック 世界最強の戦士', 'https://cdn.snkrdunk.com/upload_bg_removed/fcdf199a-485a-421b-8efa-9724e0ca6df6.webp'],
 ];
 function productThumbHtml(it){
+  const pe = priceEntry(productKey(it));
+  if (pe && pe.image) {
+    return '<div class="card-thumb"><img src="' + pe.image + '" alt="' + productKey(it) +
+      '" loading="lazy" onerror="this.style.display=\'none\'"></div>';
+  }
   let hits = PRODUCT_IMAGES.filter(([re]) => re.test(it.title));
   if (!hits.length) return '';
   // ST-37/ST-38 のように2商品が並ぶ案件だけ2枚並べ、それ以外は先頭の1枚
@@ -357,6 +362,35 @@ function productKey(it){
   const m = it.title.match(/[「『]([^」』]+)[」』]/);
   return m ? m[1] : 'その他';
 }
+// 参考価格（スニダン相場・買取2店）。prices.json が無ければ表示しない
+let PRICES = null;
+const PRICE_ALIASES = {
+  '30thセレブレーションセット': '30th CELEBRATION 拡張パック',
+  'Celebration Expansion Pack': '30th CELEBRATION 拡張パック',
+  '30thCELEBRATION': '30th CELEBRATION 拡張パック',
+  'OP18　神の支配': '神の支配',
+  'OP18 神の支配': '神の支配',
+};
+function priceEntry(groupName){
+  if (!PRICES || !PRICES.products) return null;
+  return PRICES.products[PRICE_ALIASES[groupName] || groupName] || null;
+}
+function yen(n){ return n.toLocaleString('ja-JP') + '円'; }
+function priceLineHtml(groupName){
+  const e = priceEntry(groupName);
+  if (!e) return '';
+  const parts = [];
+  if (e.snkrdunk) parts.push('スニダン相場' + yen(e.snkrdunk.avg) + '（直近' + e.snkrdunk.count + '件平均）');
+  if (e.snkrdunk_noshrink) parts.push('シュリンクなし' + yen(e.snkrdunk_noshrink.avg));
+  if (e.somurie && e.somurie.shrink) parts.push('買取ソムリエ' + yen(e.somurie.shrink));
+  if (e.runto && e.runto.shrink) parts.push('Runto買取' + yen(e.runto.shrink) +
+    (e.runto.noshrink ? '（シュリンクなし' + yen(e.runto.noshrink) + '）' : ''));
+  if (!parts.length) return '';
+  return '<div style="font-size:12px;color:var(--sub);margin:-2px 0 8px">💴 参考価格（目安・' +
+    (e.fetchedAt || PRICES.updatedAt || '') + '時点）：' + parts.join('／') + '</div>';
+}
+fetch('prices.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+  .then(d => { if (d) { PRICES = d; render(); } }).catch(() => {});
 document.getElementById('icsToday').addEventListener('click', () => {
   const todays = filtered().filter(it => dlInfo(it).cls === 'today');
   if (todays.length) downloadIcs(todays, 'lottery-today.ics');
@@ -407,7 +441,7 @@ function render(){
   list.forEach(it => { const k = productKey(it); (groups[k] = groups[k] || []).push(it); });
   document.getElementById('group').innerHTML = Object.entries(groups)
     .sort((a, b) => b[1].length - a[1].length)
-    .map(([k, arr]) => '<div class="colhead" style="margin:14px 0 8px"><span>📦 ' + k + '</span><span class="cnt">' + arr.length + '件</span></div>' + arr.map(cardHtml).join(''))
+    .map(([k, arr]) => '<div class="colhead" style="margin:14px 0 8px"><span>📦 ' + k + '</span><span class="cnt">' + arr.length + '件</span></div>' + priceLineHtml(k) + arr.map(cardHtml).join(''))
     .join('') || '<div class="empty">条件に合う抽選がありません</div>';
   document.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
