@@ -1,21 +1,22 @@
 {
- "updatedAt": "2026-12-13 10:53",
+ "updatedAt": "2026-12-13 20:24",
  "products": {
   "30th CELEBRATION 拡張パック": {
+   "image": "https://cdn.snkrdunk.com/upload_bg_removed/9e6e18b1-ace5-4782-b975-81a17803faee.webp?size=m",
    "snkrdunk": {
-    "avg": 18832,
-    "median": 18750,
+    "avg": 18776,
+    "median": 18565,
     "count": 20,
     "total": 20,
-    "min_price": 18681,
+    "min_price": 18500,
     "url": "https://snkrdunk.com/apparels/881421"
    },
    "snkrdunk_noshrink": {
-    "avg": 15002,
-    "median": 14800,
+    "avg": 14332,
+    "median": 14200,
     "count": 20,
     "total": 20,
-    "min_price": 14700,
+    "min_price": 14499,
     "url": "https://snkrdunk.com/apparels/881427"
    },
    "runto": {
@@ -23,23 +24,23 @@
     "url": "https://runto666.com/product/%e3%83%9d%e3%82%b1%e3%83%a2%e3%83%b3%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-mega-%e6%8b%a1%e5%bc%b5%e3%83%91%e3%83%83%e3%82%af%e3%80%8c30th-celebration%e3%80%8d/",
     "noperi": 14000,
     "shrink": 18000,
-    "noshrink": 16500
+    "noshrink": 16000
    },
    "somurie": {
     "name": "ポケモンカードゲーム 30th CELEBRATION シュリンク付きボックス",
     "shrink": 19000,
     "url": "https://somurie-kaitori.com/"
    },
-   "fetchedAt": "2026-12-13 10:53",
-   "image": "https://cdn.snkrdunk.com/upload_bg_removed/9e6e18b1-ace5-4782-b975-81a17803faee.webp?size=m"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "30th CELEBRATION デッキ・セット": {
+   "image": "https://cdn.snkrdunk.com/upload_bg_removed/cc064fc3-beb0-4c57-8cfe-2d638e672975.webp?size=m",
    "snkrdunk": {
-    "avg": 11889,
-    "median": 12000,
+    "avg": 11876,
+    "median": 11999,
     "count": 20,
     "total": 20,
-    "min_price": 12000,
+    "min_price": 11999,
     "url": "https://snkrdunk.com/apparels/881423"
    },
    "runto": {
@@ -47,17 +48,16 @@
     "url": "https://runto666.com/product/%e3%83%9d%e3%82%b1%e3%83%a2%e3%83%b3%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-mega-30th-celebration-%e3%83%97%e3%83%ac%e3%83%9f%e3%82%a2%e3%83%a0%e3%83%87%e3%83%83%e3%82%ad%e3%82%bb/",
     "shrink": 12000
    },
-   "fetchedAt": "2026-12-13 10:53",
-   "image": "https://cdn.snkrdunk.com/upload_bg_removed/cc064fc3-beb0-4c57-8cfe-2d638e672975.webp?size=m"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "ハドウシーカー": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/e2ae392c-7744-4490-b555-701bcb0e4e34.webp?size=m",
    "snkrdunk": {
-    "avg": 6571,
-    "median": 6499,
+    "avg": 6496,
+    "median": 6500,
     "count": 20,
     "total": 20,
-    "min_price": 6450,
+    "min_price": 6399,
     "url": "https://snkrdunk.com/apparels/931524"
    },
    "runto": {
@@ -68,31 +68,31 @@
    },
    "somurie": {
     "name": "ポケモンカードゲーム ハドウシーカー シュリンク付きボックス",
-    "shrink": 6700,
+    "shrink": 6500,
     "url": "https://somurie-kaitori.com/"
    },
-   "fetchedAt": "2026-12-13 10:53"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "スタートデッキ100 バトルコレクション": {
+   "image": "https://cdn.snkrdunk.com/upload_bg_removed/3c75b4b6-47c3-457e-95ee-da2c4ab7442b.webp?size=m",
    "snkrdunk": {
-    "avg": 915,
-    "median": 932,
+    "avg": 929,
+    "median": 945,
     "count": 20,
     "total": 20,
     "min_price": 1000,
     "url": "https://snkrdunk.com/apparels/724998"
    },
-   "fetchedAt": "2026-12-13 10:53",
-   "image": "https://cdn.snkrdunk.com/upload_bg_removed/3c75b4b6-47c3-457e-95ee-da2c4ab7442b.webp?size=m"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "ストームエメラルダ": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/c08dfabc-735b-4487-8231-06f565c5014c.webp?size=m",
    "snkrdunk": {
-    "avg": 6927,
-    "median": 6845,
+    "avg": 6930,
+    "median": 6900,
     "count": 20,
     "total": 20,
-    "min_price": 6800,
+    "min_price": 6849,
     "url": "https://snkrdunk.com/apparels/846048"
    },
    "runto": {
@@ -106,34 +106,34 @@
     "shrink": 7200,
     "url": "https://somurie-kaitori.com/"
    },
-   "fetchedAt": "2026-12-13 10:53"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "ニンジャスピナー": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/c3829d36-641e-4dc2-84ba-4badcc376267.webp?size=m",
    "snkrdunk": {
-    "avg": 7383,
-    "median": 7350,
+    "avg": 7282,
+    "median": 7274,
     "count": 20,
     "total": 20,
-    "min_price": 7200,
+    "min_price": 7390,
     "url": "https://snkrdunk.com/apparels/762693"
    },
    "runto": {
     "name": "ポケモンカードゲーム MEGA 拡張パック「ニンジャスピナー」",
     "url": "https://runto666.com/product/%e3%83%9d%e3%82%b1%e3%83%a2%e3%83%b3%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-mega-%e6%8b%a1%e5%bc%b5%e3%83%91%e3%83%83%e3%82%af%e3%80%8c%e3%83%8b%e3%83%b3%e3%82%b8%e3%83%a3%e3%82%b9/",
     "shrink": 6500,
-    "noshrink": 6100
+    "noshrink": 6000
    },
-   "fetchedAt": "2026-12-13 10:53"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "ムニキスゼロ": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/78bf54e9-8e6c-4621-84fe-702e06dfeb87.webp?size=m",
    "snkrdunk": {
-    "avg": 6941,
-    "median": 6940,
+    "avg": 6878,
+    "median": 6870,
     "count": 20,
     "total": 20,
-    "min_price": 6879,
+    "min_price": 7100,
     "url": "https://snkrdunk.com/apparels/743533"
    },
    "runto": {
@@ -142,35 +142,35 @@
     "shrink": 6500,
     "noshrink": 6000
    },
-   "fetchedAt": "2026-12-13 10:53"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "インフェルノX": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/a8d20d1e-64b7-448e-8e4c-4cc51583499a.webp?size=m",
    "snkrdunk": {
-    "avg": 15427,
-    "median": 15350,
+    "avg": 15185,
+    "median": 15125,
     "count": 20,
     "total": 20,
-    "min_price": 15100,
+    "min_price": 15499,
     "url": "https://snkrdunk.com/apparels/687430"
    },
    "runto": {
     "name": "ポケモンカードゲーム MEGA 拡張パック「インフェルノX」",
     "url": "https://runto666.com/product/%e3%83%9d%e3%82%b1%e3%83%a2%e3%83%b3%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-mega-%e6%8b%a1%e5%bc%b5%e3%83%91%e3%83%83%e3%82%af%e3%80%8c%e3%82%a4%e3%83%b3%e3%83%95%e3%82%a7%e3%83%ab/",
     "noperi": 10500,
-    "noshrink": 11000,
-    "shrink": 13500
+    "noshrink": 12000,
+    "shrink": 14000
    },
-   "fetchedAt": "2026-12-13 10:53"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "神の支配": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/9498bc42-d554-4faf-9fc6-133b6c32d623.webp?size=m",
    "snkrdunk": {
-    "avg": 6489,
-    "median": 6394,
+    "avg": 6388,
+    "median": 6285,
     "count": 20,
     "total": 20,
-    "min_price": 6390,
+    "min_price": 6300,
     "url": "https://snkrdunk.com/apparels/924232"
    },
    "runto": {
@@ -178,16 +178,16 @@
     "url": "https://runto666.com/product/one-piece%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-%e3%83%96%e3%83%bc%e3%82%b9%e3%82%bf%e3%83%bc%e3%83%91%e3%83%83%e3%82%af-%e7%a5%9e%e3%81%ae%e6%94%af%e9%85%8d%e3%80%90op-18%e3%80%91/",
     "shrink": 5500
    },
-   "fetchedAt": "2026-12-13 10:53"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "世界最強の戦士": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/fcdf199a-485a-421b-8efa-9724e0ca6df6.webp?size=m",
    "snkrdunk": {
-    "avg": 9074,
-    "median": 8898,
+    "avg": 9144,
+    "median": 8894,
     "count": 20,
     "total": 20,
-    "min_price": 8899,
+    "min_price": 8890,
     "url": "https://snkrdunk.com/apparels/864495"
    },
    "runto": {
@@ -195,16 +195,16 @@
     "url": "https://runto666.com/product/one-piece%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-%e3%83%96%e3%83%bc%e3%82%b9%e3%82%bf%e3%83%bc%e3%83%91%e3%83%83%e3%82%af-%e4%b8%96%e7%95%8c%e6%9c%80%e5%bc%b7%e3%81%ae%e6%88%a6%e5%a3%ab/",
     "shrink": 8200
    },
-   "fetchedAt": "2026-12-13 10:53"
+   "fetchedAt": "2026-12-13 20:24"
   },
   "受け継がれる意志": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/9b92497a-a7d1-4027-80f6-93efad7eebdc.webp?size=m",
    "snkrdunk": {
-    "avg": 16931,
+    "avg": 16979,
     "median": 17000,
     "count": 20,
     "total": 20,
-    "min_price": 17100,
+    "min_price": 17490,
     "url": "https://snkrdunk.com/apparels/548909"
    },
    "runto": {
@@ -212,7 +212,7 @@
     "url": "https://runto666.com/product/one-piece-%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-%e5%8f%97%e3%81%91%e7%b6%99%e3%81%8c%e3%82%8c%e3%82%8b%e6%84%8f%e5%bf%97%e3%80%90op-13%e3%80%91/",
     "shrink": 14000
    },
-   "fetchedAt": "2026-12-13 10:53"
+   "fetchedAt": "2026-12-13 20:24"
   }
  }
 }
