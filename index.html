@@ -344,7 +344,7 @@ function cardHtml(it){
     '<div class="title">' + it.title + '</div>' +
     (it.price && it.price !== '不明' && it.price !== '0円' ? '<div class="price">' + it.price + '</div>' : '') +
     '<div class="dl ' + info.cls + '">' + info.text + '</div>' +
-    '<div class="tags">' + tagHtml(it) + '</div>' + priceLineHtml(productKey(it)) +
+    '<div class="tags">' + tagHtml(it) + '</div>' + priceShortHtml(productKey(it)) +
     '</div></div>' +
     (moves ? '<div class="moves">' + moves + '</div>' : '') +
     '</div>';
@@ -391,6 +391,11 @@ function priceLineHtml(groupName){
   if (!parts.length) return '';
   return '<div style="font-size:12px;color:var(--sub);margin:-2px 0 8px">💴 参考価格（目安・' +
     (e.fetchedAt || PRICES.updatedAt || '') + '時点）：' + parts.join('／') + '</div>';
+}
+function priceShortHtml(groupName){
+  const e = priceEntry(groupName);
+  if (!e || !e.snkrdunk) return '';
+  return '<div style="font-size:12px;color:var(--sub);margin-top:4px">💴 相場目安 ' + yen(e.snkrdunk.avg) + '</div>';
 }
 fetch('prices.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
   .then(d => { if (d) { PRICES = d; render(); } }).catch(() => {});
