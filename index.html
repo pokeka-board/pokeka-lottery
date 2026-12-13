@@ -191,6 +191,18 @@ const RANK = { undecided:0, applied:1, waiting:2, won:3, lost:3, skipped:3, clos
 let items = [], statusMap = {}, tsMap = {}, importedList = [], historyList = [];
 let selectedPrefs = new Set(); // エリア複数選択（空=すべて）
 let excludedStates = new Set(); // 商品状態の除外（複数選択）
+const FILTER_KEY = 'pkb_filters_v1';
+function saveFilters(){
+  try { localStorage.setItem(FILTER_KEY, JSON.stringify({
+    prefs: [...selectedPrefs], excluded: [...excludedStates],
+    category: document.getElementById('fCategory').value,
+    platform: document.getElementById('fPlatform').value,
+    free: document.getElementById('fFree').checked,
+  })); } catch(e) {}
+}
+function loadFilters(){
+  try { return JSON.parse(localStorage.getItem(FILTER_KEY) || 'null'); } catch(e) { return null; }
+}
 const STATE_FILTERS = [
   { id:'shrinkUnknown', label:'シュリンク記載なし', test: it => !it.shrink || it.shrink === '不明' },
   { id:'shrinkNone',    label:'シュリンクなし・テープカット', test: it => it.shrink === '破く' || it.shrink === 'テープカット' },
@@ -538,8 +550,8 @@ tabB.addEventListener('click', () => showView('board'));
 tabL.addEventListener('click', () => showView('list'));
 tabG.addEventListener('click', () => showView('group'));
 ['q','fCategory','fPlatform','fFree'].forEach(id => {
-  document.getElementById(id).addEventListener('input', render);
-  document.getElementById(id).addEventListener('change', render);
+  document.getElementById(id).addEventListener('input', () => { saveFilters(); render(); });
+  document.getElementById(id).addEventListener('change', () => { saveFilters(); render(); });
 });
 
 // ===== 状態データの取り込み（共通JSON v1） =====
@@ -743,7 +755,7 @@ stateEl.querySelectorAll('[data-state]').forEach(b => b.addEventListener('click'
   const v = b.dataset.state;
   if (excludedStates.has(v)) excludedStates.delete(v); else excludedStates.add(v);
   b.classList.toggle('on', excludedStates.has(v));
-  render();
+  saveFilters(); render();
 }));
 if (location.hostname === 'pokeka-board.github.io' || localStorage.getItem('pkb_banner_closed_v1')) document.getElementById('moveBanner').style.display = 'none';
 document.getElementById('bannerClose').addEventListener('click', () => {
@@ -784,8 +796,20 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
     chipsEl.querySelectorAll('[data-pref]').forEach(x => {
       x.classList.toggle('on', x.dataset.pref ? selectedPrefs.has(x.dataset.pref) : selectedPrefs.size === 0);
     });
-    render();
+    saveFilters(); render();
   }));
+  const savedF = loadFilters();
+  if (savedF) {
+    selectedPrefs = new Set((savedF.prefs || []).filter(p => prefs.includes(p)));
+    excludedStates = new Set((savedF.excluded || []).filter(id => STATE_FILTERS.some(f => f.id === id)));
+    if (savedF.category && cats.includes(savedF.category)) document.getElementById('fCategory').value = savedF.category;
+    if (savedF.platform && pfs.includes(savedF.platform)) document.getElementById('fPlatform').value = savedF.platform;
+    document.getElementById('fFree').checked = !!savedF.free;
+    chipsEl.querySelectorAll('[data-pref]').forEach(x => {
+      x.classList.toggle('on', x.dataset.pref ? selectedPrefs.has(x.dataset.pref) : selectedPrefs.size === 0);
+    });
+    stateEl.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('on', excludedStates.has(b.dataset.state)));
+  }
   render();
   const h = location.hash.replace('#','');
   if (h && items.some(i => i.id === h)) openDetail(h);
