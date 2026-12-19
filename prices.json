@@ -1,22 +1,22 @@
 {
- "updatedAt": "2026-12-19 20:28",
+ "updatedAt": "2026-12-20 07:26",
  "products": {
   "30th CELEBRATION 拡張パック": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/9e6e18b1-ace5-4782-b975-81a17803faee.webp?size=m",
    "snkrdunk": {
-    "avg": 18547,
-    "median": 18150,
+    "avg": 18157,
+    "median": 18100,
     "count": 20,
     "total": 20,
-    "min_price": 18200,
+    "min_price": 18100,
     "url": "https://snkrdunk.com/apparels/881421"
    },
    "snkrdunk_noshrink": {
-    "avg": 15213,
-    "median": 15050,
+    "avg": 15128,
+    "median": 15000,
     "count": 20,
     "total": 20,
-    "min_price": 15400,
+    "min_price": 15290,
     "url": "https://snkrdunk.com/apparels/881427"
    },
    "runto": {
@@ -26,33 +26,33 @@
     "shrink": 16500,
     "noshrink": 14000
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "30th CELEBRATION デッキ・セット": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/cc064fc3-beb0-4c57-8cfe-2d638e672975.webp?size=m",
    "snkrdunk": {
-    "avg": 11396,
-    "median": 11494,
+    "avg": 11616,
+    "median": 11620,
     "count": 20,
     "total": 20,
-    "min_price": 11110,
+    "min_price": 11494,
     "url": "https://snkrdunk.com/apparels/881423"
    },
    "runto": {
     "name": "ポケモンカードゲーム MEGA 30th CELEBRATION プレミアムデッキセット エーフィ・ブラッキー MF",
     "url": "https://runto666.com/product/%e3%83%9d%e3%82%b1%e3%83%a2%e3%83%b3%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-mega-30th-celebration-%e3%83%97%e3%83%ac%e3%83%9f%e3%82%a2%e3%83%a0%e3%83%87%e3%83%83%e3%82%ad%e3%82%bb/",
-    "shrink": 11000
+    "shrink": 9500
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "ハドウシーカー": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/e2ae392c-7744-4490-b555-701bcb0e4e34.webp?size=m",
    "snkrdunk": {
-    "avg": 6145,
-    "median": 6050,
+    "avg": 6075,
+    "median": 6000,
     "count": 20,
     "total": 20,
-    "min_price": 6000,
+    "min_price": 5998,
     "url": "https://snkrdunk.com/apparels/931524"
    },
    "runto": {
@@ -61,37 +61,37 @@
     "shrink": 6000,
     "noshrink": 5600
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "スタートデッキ100 バトルコレクション": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/3c75b4b6-47c3-457e-95ee-da2c4ab7442b.webp?size=m",
    "snkrdunk": {
-    "avg": 951,
-    "median": 952,
+    "avg": 949,
+    "median": 950,
     "count": 20,
     "total": 20,
     "min_price": 1000,
     "url": "https://snkrdunk.com/apparels/724998"
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "ストームエメラルダ": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/c08dfabc-735b-4487-8231-06f565c5014c.webp?size=m",
    "snkrdunk": {
-    "avg": 6800,
-    "median": 6820,
+    "avg": 6789,
+    "median": 6842,
     "count": 20,
     "total": 20,
-    "min_price": 6599,
+    "min_price": 6600,
     "url": "https://snkrdunk.com/apparels/846048"
    },
    "runto": {
     "name": "ポケモンカードゲーム MEGA 拡張パック「ストームエメラルダ」M6",
     "url": "https://runto666.com/product/%e3%83%9d%e3%82%b1%e3%83%a2%e3%83%b3%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-mega-%e6%8b%a1%e5%bc%b5%e3%83%91%e3%83%83%e3%82%af%e3%80%8c%e3%82%b9%e3%83%88%e3%83%bc%e3%83%a0%e3%82%a8/",
-    "shrink": 6600,
-    "noshrink": 5600
+    "shrink": 6500,
+    "noshrink": 5800
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "ニンジャスピナー": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/c3829d36-641e-4dc2-84ba-4badcc376267.webp?size=m",
@@ -100,22 +100,22 @@
     "median": 7200,
     "count": 20,
     "total": 20,
-    "min_price": 7389,
+    "min_price": 7379,
     "url": "https://snkrdunk.com/apparels/762693"
    },
    "runto": {
     "name": "ポケモンカードゲーム MEGA 拡張パック「ニンジャスピナー」M4",
     "url": "https://runto666.com/product/%e3%83%9d%e3%82%b1%e3%83%a2%e3%83%b3%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-mega-%e6%8b%a1%e5%bc%b5%e3%83%91%e3%83%83%e3%82%af%e3%80%8c%e3%83%8b%e3%83%b3%e3%82%b8%e3%83%a3%e3%82%b9/",
     "shrink": 7000,
-    "noshrink": 5600
+    "noshrink": 5400
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "ムニキスゼロ": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/78bf54e9-8e6c-4621-84fe-702e06dfeb87.webp?size=m",
    "snkrdunk": {
-    "avg": 6861,
-    "median": 6880,
+    "avg": 6724,
+    "median": 6775,
     "count": 20,
     "total": 20,
     "min_price": 6400,
@@ -124,38 +124,31 @@
    "runto": {
     "name": "ポケモンカードゲーム MEGA 拡張パック「ムニキスゼロ」M3",
     "url": "https://runto666.com/product/%e3%83%9d%e3%82%b1%e3%83%a2%e3%83%b3%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-mega-%e6%8b%a1%e5%bc%b5%e3%83%91%e3%83%83%e3%82%af%e3%80%8c%e3%83%a0%e3%83%8b%e3%82%ad%e3%82%b9%e3%82%bc/",
-    "shrink": 6800,
-    "noshrink": 5600
+    "shrink": 6500,
+    "noshrink": 5400
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "インフェルノX": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/a8d20d1e-64b7-448e-8e4c-4cc51583499a.webp?size=m",
    "snkrdunk": {
-    "avg": 14781,
-    "median": 14700,
+    "avg": 14682,
+    "median": 14500,
     "count": 20,
     "total": 20,
     "min_price": 14499,
     "url": "https://snkrdunk.com/apparels/687430"
    },
-   "runto": {
-    "name": "ポケモンカードゲーム MEGA 拡張パック「インフェルノX」M2",
-    "url": "https://runto666.com/product/%e3%83%9d%e3%82%b1%e3%83%a2%e3%83%b3%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-mega-%e6%8b%a1%e5%bc%b5%e3%83%91%e3%83%83%e3%82%af%e3%80%8c%e3%82%a4%e3%83%b3%e3%83%95%e3%82%a7%e3%83%ab/",
-    "noperi": 12000,
-    "noshrink": 13000,
-    "shrink": 15000
-   },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "神の支配": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/9498bc42-d554-4faf-9fc6-133b6c32d623.webp?size=m",
    "snkrdunk": {
-    "avg": 6268,
+    "avg": 6244,
     "median": 6149,
     "count": 20,
     "total": 20,
-    "min_price": 6400,
+    "min_price": 6399,
     "url": "https://snkrdunk.com/apparels/924232"
    },
    "runto": {
@@ -163,16 +156,16 @@
     "url": "https://runto666.com/product/one-piece%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-%e3%83%96%e3%83%bc%e3%82%b9%e3%82%bf%e3%83%bc%e3%83%91%e3%83%83%e3%82%af-%e7%a5%9e%e3%81%ae%e6%94%af%e9%85%8d%e3%80%90op-18%e3%80%91/",
     "shrink": 5500
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "世界最強の戦士": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/fcdf199a-485a-421b-8efa-9724e0ca6df6.webp?size=m",
    "snkrdunk": {
-    "avg": 9191,
+    "avg": 9115,
     "median": 8999,
     "count": 20,
     "total": 20,
-    "min_price": 8928,
+    "min_price": 8939,
     "url": "https://snkrdunk.com/apparels/864495"
    },
    "runto": {
@@ -180,7 +173,7 @@
     "url": "https://runto666.com/product/one-piece%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-%e3%83%96%e3%83%bc%e3%82%b9%e3%82%bf%e3%83%bc%e3%83%91%e3%83%83%e3%82%af-%e4%b8%96%e7%95%8c%e6%9c%80%e5%bc%b7%e3%81%ae%e6%88%a6%e5%a3%ab/",
     "shrink": 8300
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "ワンピース スタートデッキ（砂漠の王女とバロックワークス）": {
    "runto": {
@@ -188,16 +181,16 @@
     "url": "https://runto666.com/product/one-piece%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-%e3%82%b9%e3%82%bf%e3%83%bc%e3%83%88%e3%83%87%e3%83%83%e3%82%ad-%e7%a0%82%e6%bc%a0%e3%81%ae%e7%8e%8b%e5%a5%b3%e3%81%a8%e6%b5%b7%e8%b3%8a/",
     "shrink": 0
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   },
   "受け継がれる意志": {
    "image": "https://cdn.snkrdunk.com/upload_bg_removed/9b92497a-a7d1-4027-80f6-93efad7eebdc.webp?size=m",
    "snkrdunk": {
-    "avg": 17303,
-    "median": 17164,
+    "avg": 17321,
+    "median": 17200,
     "count": 20,
     "total": 20,
-    "min_price": 17200,
+    "min_price": 17499,
     "url": "https://snkrdunk.com/apparels/548909"
    },
    "runto": {
@@ -205,7 +198,7 @@
     "url": "https://runto666.com/product/one-piece-%e3%82%ab%e3%83%bc%e3%83%89%e3%82%b2%e3%83%bc%e3%83%a0-%e5%8f%97%e3%81%91%e7%b6%99%e3%81%8c%e3%82%8c%e3%82%8b%e6%84%8f%e5%bf%97%e3%80%90op-13%e3%80%91/",
     "shrink": 15800
    },
-   "fetchedAt": "2026-12-19 20:28"
+   "fetchedAt": "2026-12-20 07:26"
   }
  }
 }
