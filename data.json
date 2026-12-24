@@ -7625,6 +7625,31 @@
    "purchasePeriod": "不明",
    "notes": "公式未確認（自動収集・要確認）。締切・条件は応募前に各店で最終確認を。",
    "checkedAt": "2026-12-24"
+  },
+  {
+   "id": "gform-20261224-004",
+   "title": "【新春ポケカ商品】抽選販売応募フォーム",
+   "store": "不明",
+   "platform": "Googleフォーム",
+   "category": "ポケモン",
+   "price": "7,200円",
+   "deadlineAt": "2026-12-28T23:59+09:00",
+   "periodText": "締切 2026-12-28 23:59",
+   "announceDate": "不明",
+   "applyMethod": "Googleフォームで抽選申込",
+   "applyUrl": "https://docs.google.com/forms/d/e/1FAIpQLScLUEUUETDMn_xBkJEO3xNgSJiYTC57fibIgVr7TeM1MyYyVw/viewform",
+   "sourceUrl": "https://docs.google.com/forms/d/e/1FAIpQLScLUEUUETDMn_xBkJEO3xNgSJiYTC57fibIgVr7TeM1MyYyVw/viewform",
+   "eligibility": "不明",
+   "eligibilityDetail": "不明",
+   "code": "不明",
+   "shrink": "不明",
+   "periperi": "不明",
+   "box": "不明",
+   "prefecture": "不明",
+   "receiveMethod": "不明",
+   "purchasePeriod": "不明",
+   "notes": "公式未確認（自動収集・要確認）。締切・条件は応募前に各店で最終確認を。",
+   "checkedAt": "2026-12-24"
   }
  ],
  "updatedAt": "2026-12-24"
