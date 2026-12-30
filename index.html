@@ -80,6 +80,10 @@
   .prefchips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
   .prefchips button { background:var(--panel2); color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:12px; cursor:pointer; }
   .prefchips button.on { background:var(--accent); color:#1a1206; border-color:var(--accent); font-weight:700; }
+  .alert48 { display:none; width:100%; text-align:left; background:#3a2410; color:#ffd9a0; border:1px solid var(--accent); border-radius:12px; padding:12px; margin-bottom:10px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+  .alert48.on { background:var(--accent); color:#1a1206; }
+  .newinfo { display:none; background:var(--panel); border:1px solid var(--blue); color:var(--text); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:14px; font-weight:700; }
+  .newbadge { display:inline-block; background:var(--blue); color:#fff; border-radius:999px; padding:1px 8px; font-size:11px; font-weight:700; margin-left:6px; vertical-align:1px; }
   .banner-close { float:right; background:transparent; border:1px solid #1a1206; color:#1a1206; border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer; }
 </style>
 </head>
@@ -99,6 +103,8 @@
   <p class="tagline">無料で応募できる抽選だけを集約。商品状態と応募資格をタグで確認して、自分の応募状況まで管理できます。</p>
   <p class="updated" id="updatedAt"></p>
 </header>
+<button id="alert48" class="alert48"></button>
+<div id="newInfo" class="newinfo"></div>
 <div id="todayCard" style="background:var(--panel);border:1px solid var(--red);border-radius:12px;padding:12px;margin-bottom:12px"></div>
 
 <details class="policy">
@@ -225,6 +231,33 @@ try { statusMap = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch(e) {
 try { tsMap = JSON.parse(localStorage.getItem(TS_KEY) || '{}'); } catch(e) { tsMap = {}; }
 try { importedList = JSON.parse(localStorage.getItem(IMP_KEY) || '[]'); } catch(e) { importedList = []; }
 try { historyList = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch(e) { historyList = []; }
+const VISIT_KEY = 'pkb_last_visit_v1';
+let prevVisit = null;
+try { const v = localStorage.getItem(VISIT_KEY); if (v) { const d = new Date(v); if (!isNaN(d)) prevVisit = d; } } catch(e) {}
+try { localStorage.setItem(VISIT_KEY, new Date().toISOString()); } catch(e) {}
+function isNewItem(it){
+  if (!prevVisit || !it.checkedAt) return false;
+  const c = String(it.checkedAt).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(c)) {
+    // 日付のみの場合は前回訪問日（JST）より後の日付だけを新着とする
+    const pv = new Intl.DateTimeFormat('en-CA', { timeZone:'Asia/Tokyo', year:'numeric', month:'2-digit', day:'2-digit' }).format(prevVisit);
+    return c > pv;
+  }
+  const d = new Date(c.replace(' ', 'T') + (c.includes('+') ? '' : '+09:00'));
+  return !isNaN(d) && d > prevVisit;
+}
+// 価格安全弁：機械抽出の異常価格を表示しない（福袋・お楽しみ袋は100万円まで、それ以外は5万円まで）
+function displayPrice(it){
+  const price = it.price;
+  if (!price || price === '不明' || price === '0円') return '';
+  const norm = String(price).replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+  const nums = (norm.match(/[\d,]+(?:\.\d+)?/g) || []).map(x => parseFloat(x.replace(/,/g, ''))).filter(n => n >= 100);
+  if (!nums.length) return price;
+  const max = Math.max(...nums);
+  const isBag = /福袋|お楽しみ袋/.test(it.title || '');
+  if (max > (isBag ? 1000000 : 50000)) return '';
+  return price;
+}
 
 // 全キーをまとめて書き込む。途中で失敗したら書き込み前の状態に戻す（既存データを失わないため）。
 function persistAll(){
@@ -297,6 +330,7 @@ function tagHtml(it){
 }
 
 let todayOnly = false;
+let alert48Only = false;
 function filtered(){
   const q = document.getElementById('q').value.trim();
   const cat = document.getElementById('fCategory').value;
@@ -314,6 +348,7 @@ function filtered(){
     if (STATE_FILTERS.some(f => excludedStates.has(f.id) && f.test(it))) return false;
     if (free && it.eligibility !== '条件なし') return false;
     if (today) { const info = dlInfo(it); if (!(dl && info.cls === 'today')) return false; }
+    if (alert48Only && !(dl && dl > now && dl - now <= 48 * 3600 * 1000 && statusOf(it) === 'undecided')) return false;
     return true;
   }).sort((a,b) => {
     const da = parseDl(a), db = parseDl(b);
@@ -365,8 +400,8 @@ function cardHtml(it){
   return '<div class="card" data-open="' + it.id + '">' +
     '<div class="card-row">' + productThumbHtml(it) + '<div class="card-main">' +
     '<div class="store">' + (it.prefecture ? '<span class="pref">' + it.prefecture + '</span>' : '') + it.store + '</div>' +
-    '<div class="title">' + it.title + '</div>' +
-    (it.price && it.price !== '不明' && it.price !== '0円' ? '<div class="price">' + it.price + '</div>' : '') +
+    '<div class="title">' + it.title + (isNewItem(it) ? '<span class="newbadge">NEW</span>' : '') + '</div>' +
+    (displayPrice(it) ? '<div class="price">' + displayPrice(it) + '</div>' : '') +
     '<div class="dl ' + info.cls + '">' + info.text + '</div>' +
     '<div class="tags">' + tagHtml(it) + '</div>' + priceShortHtml(productKey(it)) +
     '</div></div>' +
@@ -438,6 +473,27 @@ function render(){
   const todayAll = allActive.filter(it => dlInfo(it).cls === 'today');
   const todayUnapplied = todayAll.filter(it => statusOf(it) === 'undecided');
   const in3h = todayAll.filter(it => { const dl = parseDl(it); return dl && dl - now <= 3 * 3600 * 1000; });
+  const alert48List = allActive.filter(it => { const dl = parseDl(it); return dl && dl > now && dl - now <= 48 * 3600 * 1000 && statusOf(it) === 'undecided'; });
+  const alert48El = document.getElementById('alert48');
+  if (alert48List.length) {
+    alert48El.style.display = 'block';
+    alert48El.className = 'alert48' + (alert48Only ? ' on' : '');
+    alert48El.textContent = alert48Only
+      ? '✕ あと48hで締切の未判断 ' + alert48List.length + '件を表示中（解除する）'
+      : '⚠ あと48hで締切の未判断：' + alert48List.length + '件 ＞';
+    alert48El.onclick = () => { alert48Only = !alert48Only; if (alert48Only) showView('list'); render(); };
+  } else {
+    alert48El.style.display = 'none';
+    if (alert48Only) alert48Only = false;
+  }
+  const newCnt = prevVisit ? allActive.filter(isNewItem).length : 0;
+  const newInfoEl = document.getElementById('newInfo');
+  if (prevVisit && newCnt) {
+    newInfoEl.style.display = 'block';
+    newInfoEl.textContent = '🆕 前回のアクセスから +' + newCnt + '件 追加されました';
+  } else {
+    newInfoEl.style.display = 'none';
+  }
   document.getElementById('todayCard').innerHTML =
     '<div style="font-size:16px;font-weight:700">🔥 本日締切 ' + todayAll.length + '件' +
     (todayUnapplied.length ? '（未応募 ' + todayUnapplied.length + '件）' : '') + '</div>' +
@@ -518,7 +574,7 @@ function openDetail(id){
     '<button class="closebtn" id="closeSheet">閉じる</button>' +
     '<div class="store" style="color:var(--sub);font-size:13px">' + it.store + (it.prefecture ? '（' + it.prefecture + '）' : '') + ' ／ ' + (it.category || '') + '</div>' +
     '<h2>' + it.title + '</h2>' +
-    row('価格', it.price) +
+    row('価格', displayPrice(it)) +
     row('締切', info.text.replace(/^⏰ /,'')) +
     row('応募期間', it.periodText) +
     row('当選発表', it.announceDate) +
