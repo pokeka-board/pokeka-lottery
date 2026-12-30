@@ -37,8 +37,8 @@
   .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
   .card-row { display: flex; gap: 10px; align-items: flex-start; }
   .card-main { flex: 1; min-width: 0; }
-  .card-thumb { flex: 0 0 80px; width: 80px; height: 80px; display: flex; gap: 2px; }
-  .card-thumb img { width: 100%; height: 80px; object-fit: cover; border-radius: 8px; background: var(--panel); display: block; }
+  .card-thumb { flex: 0 0 52px; width: 52px; height: 52px; display: flex; gap: 2px; }
+  .card-thumb img { width: 100%; height: 52px; object-fit: cover; border-radius: 8px; background: var(--panel); display: block; }
   .card-thumb.dual img { width: calc(50% - 1px); }
   .card .store { font-size: 12px; color: var(--sub); }
   .card .title { font-size: 14px; font-weight: 700; line-height: 1.45; margin: 2px 0 4px; }
@@ -84,6 +84,22 @@
   .alert48.on { background:var(--accent); color:#1a1206; }
   .newinfo { display:none; background:var(--panel); border:1px solid var(--blue); color:var(--text); border-radius:12px; padding:10px 12px; margin-bottom:10px; font-size:14px; font-weight:700; }
   .newbadge { display:inline-block; background:var(--blue); color:#fff; border-radius:999px; padding:1px 8px; font-size:11px; font-weight:700; margin-left:6px; vertical-align:1px; }
+  .card .meta { font-size: 12px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
+  .card .meta b { color: var(--text); font-weight: 700; }
+  .filterbox { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+  .filterbox > .filterhead { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .regionlabel { flex: 1 1 100%; font-size: 13px; color: var(--text); padding: 4px 0 0; }
+  .amazonbox { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .amazonbox h2 { font-size: 17px; margin-bottom: 4px; }
+  .amazonbox .pr { font-size: 12px; color: var(--sub); margin-bottom: 10px; line-height: 1.6; }
+  .amazonbox h3 { font-size: 14px; margin: 14px 0 8px; }
+  .amazongrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .amazoncard { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .amazoncard a.imglink { display: block; }
+  .amazoncard img { width: 100%; height: 120px; object-fit: contain; background: #fff; border-radius: 8px; display: block; }
+  .amazoncard .aname { font-size: 13px; font-weight: 700; line-height: 1.45; margin: 8px 0 4px; }
+  .amazoncard .acat { font-size: 11px; color: var(--sub); }
+  .amazoncard a.abtn { display: block; text-align: center; background: var(--accent); color: #1a1206; font-weight: 700; border-radius: 8px; padding: 8px; margin-top: 8px; text-decoration: none; font-size: 13px; }
   .banner-close { float:right; background:transparent; border:1px solid #1a1206; color:#1a1206; border-radius:8px; padding:4px 10px; font-size:12px; cursor:pointer; }
 </style>
 </head>
@@ -116,19 +132,17 @@
   <input type="search" id="q" placeholder="店名・商品名で検索">
 </div>
 <p style="font-size:12px;margin:4px 0"><a href="#backupBox" style="color:var(--blue)">💾 応募状況のバックアップ・機種変更時の引き継ぎはこちら</a></p>
-<details class="filterbox" id="filterBox">
-  <summary id="filterSummary">絞り込み（カテゴリ・エリア・商品状態など）</summary>
+<section class="filterbox" id="filterBox">
+  <p class="filterhead" id="filterSummary">絞り込み（カテゴリ・エリア・商品状態など）</p>
   <div class="controls">
     <select id="fCategory"><option value="">カテゴリ：すべて</option></select>
     <select id="fPlatform"><option value="">応募プラットフォーム：すべて</option></select>
     <label class="check"><input type="checkbox" id="fFree"> 応募条件なしのみ</label>
   </div>
   <div class="prefchips" id="prefChips"></div>
-  <details>
-    <summary style="cursor:pointer;font-size:13px;color:var(--text);padding:4px 0">商品状態で除外（シュリンク・ペリペリ・箱）</summary>
-    <div class="prefchips" id="stateChips" style="margin-top:6px"></div>
-  </details>
-</details>
+  <p style="font-size:13px;color:var(--text);padding:4px 0">商品状態で除外（シュリンク・ペリペリ・箱）</p>
+  <div class="prefchips" id="stateChips" style="margin-top:6px"></div>
+</section>
 
 <div class="viewtabs">
   <button id="tabBoard" class="on">📋 ボード</button>
@@ -146,6 +160,12 @@
   <div class="list hidden" id="list"></div>
   <div class="list hidden" id="group"></div>
 </main>
+
+<section class="amazonbox" id="amazonBox">
+  <h2>🛒 Amazon招待抽選</h2>
+  <p class="pr">PR（アフィリエイトリンクを含みます）。Amazonの招待制抽選です。まだの方は招待リクエストを。エリアの絞り込みとは連動しません。</p>
+  <div id="amazonList"></div>
+</section>
 
 <div class="overlay" id="overlay">
   <div class="sheet" id="sheet"></div>
@@ -322,6 +342,46 @@ function dlInfo(it){
   return { text:'締切：' + fmt + '（あと' + days + '日）', cls:'', expired:false };
 }
 
+function conditionNames(it){
+  const src = [it.eligibility, it.eligibilityDetail, it.applyMethod, String(it.notes||'').replace(/除外区分メモ：[^。]*/g,'')].filter(Boolean).join(' ').replace(/アプリ会員である必要はなし/g,'');
+  if (it.eligibility === '条件なし') return [];
+  const rules = [
+    [/店頭掲示QR|店頭QR|店頭.*QRコード|QRコードから応募/, '店頭QR必須'],
+    [/購入履歴|購入実績/, '購入履歴必須'],
+    [/シリアル/, 'シリアル必須'],
+    [/レシート/, 'レシート必須'],
+    [/マイナンバー/, 'マイナンバー必須'],
+    [/Vポイント|ポイントカード/, 'ポイントカード必須'],
+    [/フォロー/, 'Xフォロー必須'],
+    [/リポスト|リツイート/, 'リポスト必須'],
+    [/会員ログイン|会員登録|会員であること|会員限定|会員様限定/, '会員必須'],
+    [/アプリ.*登録|アプリ会員/, 'アプリ登録必須'],
+    [/身分証|本人確認/, '本人確認必須'],
+    [/店頭のみ|店頭購入|来店/, '店頭受取・来店'],
+    [/在住/, '地域在住限定'],
+    [/応募コード/, '応募コード必須'],
+  ];
+  const out = [];
+  for (const [re, label] of rules) if (re.test(src) && !out.includes(label)) out.push(label);
+  if (it.code && it.code !== '不明' && it.code !== '不要' && !out.includes('応募コード必須')) out.push('応募コード必須');
+  return out;
+}
+function receiveText(it){
+  if (it.receiveMethod && it.receiveMethod !== '不明') return it.receiveMethod;
+  const src = [it.notes, it.eligibility, it.eligibilityDetail].filter(Boolean).join(' ');
+  if (/店舗受取|店頭受取|店頭のみ|店頭購入|来店/.test(src)) return '店頭受取';
+  if (/福福トレカ|ルルナ/.test(it.platform||'')) return '郵送（オンライン）';
+  if (it.prefecture === 'オンライン' || /郵送|配送/.test(src)) return '郵送（オンライン）';
+  if (it.prefecture && it.prefecture !== '不明') return '店頭受取（' + it.prefecture + '）';
+  return '受取方法は応募ページで確認';
+}
+function conditionText(it){
+  if (it.eligibility === '条件なし') return '✅ 条件なし';
+  const names = conditionNames(it);
+  if (names.length) return '⚠ ' + names.join('・');
+  if (!it.eligibility || it.eligibility === '不明') return '条件は応募ページで確認';
+  return '⚠ 応募条件あり（詳細はタップ）';
+}
 function tagHtml(it){
   const t = [];
   const cond = (label, val, goodVals) => {
@@ -334,10 +394,8 @@ function tagHtml(it){
   cond('ペリペリ', it.periperi, ['そのまま']);
   cond('箱', it.box, ['もらえる']);
   cond('応募コード', it.code, ['不要']);
-  if (it.eligibility) {
-    const free = it.eligibility === '条件なし';
-    t.push(free ? '<span class="tag good">✅応募条件なし</span>' : '<span class="tag">⚠応募条件あり</span>');
-  }
+  if (it.eligibility === '条件なし') t.push('<span class="tag good">✅応募条件なし</span>');
+  else conditionNames(it).forEach(n => t.push('<span class="tag warn">⚠' + n + '</span>'));
   if (it.platform) t.push('<span class="tag">' + it.platform + '</span>');
   return t.join('');
 }
@@ -416,6 +474,8 @@ function cardHtml(it){
     '<div class="title">' + it.title + (isNewItem(it) ? '<span class="newbadge">NEW</span>' : '') + '</div>' +
     (displayPrice(it) ? '<div class="price">' + displayPrice(it) + '</div>' : '') +
     '<div class="dl ' + info.cls + '">' + info.text + '</div>' +
+    '<div class="meta"><b>受取：</b>' + receiveText(it) + '</div>' +
+    '<div class="meta"><b>条件：</b>' + conditionText(it) + '</div>' +
     '<div class="tags">' + tagHtml(it) + '</div>' + priceShortHtml(productKey(it)) +
     '</div></div>' +
     (moves ? '<div class="moves">' + moves + '</div>' : '') +
@@ -844,6 +904,24 @@ document.getElementById('bannerClose').addEventListener('click', () => {
   document.getElementById('moveBanner').style.display = 'none';
   try { localStorage.setItem('pkb_banner_closed_v1', '1'); } catch(e) {}
 });
+
+// Amazon招待抽選（別枠・地域と連動しない。古い順、カードセットは1-9）
+const AMAZON_ITEMS = [{"name": "メガブレイブ BOX", "category": "ポケモン", "asin": "B0F18J2CJF", "image": "https://m.media-amazon.com/images/I/61jz2Gt8BqL._AC_SL1084_.jpg"}, {"name": "メガシンフォニア BOX", "category": "ポケモン", "asin": "B0F189YH8W", "image": "https://m.media-amazon.com/images/I/61VnOMKrpRL._AC_SL1033_.jpg"}, {"name": "インフェルノX BOX", "category": "ポケモン", "asin": "B0F9KJGGZ5", "image": "https://m.media-amazon.com/images/I/71EQ63Dj8LL._AC_SL1500_.jpg"}, {"name": "MEGAドリームex BOX", "category": "ポケモン", "asin": "B0FLCWJ1VK", "image": "https://m.media-amazon.com/images/I/81DEmHWTf2L._AC_SL1500_.jpg"}, {"name": "スタートデッキ100 バトルコレクション", "category": "ポケモン", "asin": "B0FLD7HMRP", "image": "https://m.media-amazon.com/images/I/81CWhlLESsL._AC_SL1500_.jpg"}, {"name": "ムニキスゼロ BOX", "category": "ポケモン", "asin": "B0FSJXSPPX", "image": "https://m.media-amazon.com/images/I/61X4gWuo4BL._AC_SL1033_.jpg"}, {"name": "ニンジャスピナー BOX", "category": "ポケモン", "asin": "B0G1XB2STM", "image": "https://m.media-amazon.com/images/I/71G_W-Z2ViL._AC_SL1136_.jpg"}, {"name": "アビスアイ BOX", "category": "ポケモン", "asin": "B0GP9QHQ3Y", "image": "https://m.media-amazon.com/images/I/61GtSosX7VL._AC_SL1033_.jpg"}, {"name": "ストームエメラルダ BOX", "category": "ポケモン", "asin": "B0GP928YDZ", "image": "https://m.media-amazon.com/images/I/715FaccxhwL._AC_SL1500_.jpg"}, {"name": "ハドウシーカー BOX", "category": "ポケモン", "asin": "B0H4PQ6LR5", "image": "https://cdn.snkrdunk.com/upload_bg_removed/e2ae392c-7744-4490-b555-701bcb0e4e34.webp"}, {"name": "応答せよ、世界は BOX", "category": "ポケモン", "asin": "B0HS6HQJSY", "image": "https://m.media-amazon.com/images/I/710dhdd6A1L._AC_SL1200_.jpg"}, {"name": "30th CELEBRATION BOX", "category": "ポケモン", "asin": "B0GXCRBL5J", "image": "https://m.media-amazon.com/images/I/711dPI8FndL._AC_SL1500_.jpg"}, {"name": "30th CELEBRATION プレミアムデッキセット エーフィ・ブラッキー", "category": "ポケモン", "asin": "B0GXCM4BCZ", "image": "https://m.media-amazon.com/images/I/71RQY_K9JzL._AC_SL1500_.jpg"}, {"name": "30th CELEBRATION カードセット1 フシギダネ・ヒトカゲ・ゼニガメ", "category": "ポケモン", "asin": "B0GXCYMRGL", "image": "https://m.media-amazon.com/images/I/71u1MGStQLL._AC_SL1500_.jpg"}, {"name": "30th CELEBRATION カードセット2 チコリータ・ヒノアラシ・ワニノコ", "category": "ポケモン", "asin": "B0GXCC7W7Q", "image": "https://m.media-amazon.com/images/I/81rvo6kIZAL._AC_SL1500_.jpg"}, {"name": "30th CELEBRATION カードセット3 キモリ・アチャモ・ミズゴロウ", "category": "ポケモン", "asin": "B0GXCX36HP", "image": "https://m.media-amazon.com/images/I/81ZR2rXTEQL._AC_SL1500_.jpg"}, {"name": "30th CELEBRATION カードセット4 ナエトル・ヒコザル・ポッチャマ", "category": "ポケモン", "asin": "B0GXCX46KQ", "image": "https://m.media-amazon.com/images/I/71rjS_uYwVL._AC_SL1280_.jpg"}, {"name": "30th CELEBRATION カードセット5 ツタージャ・ポカブ・ミジュマル", "category": "ポケモン", "asin": "B0GXCZ1VDC", "image": "https://m.media-amazon.com/images/I/81OUZrwi6ZL._AC_SL1500_.jpg"}, {"name": "30th CELEBRATION カードセット6 ハリマロン・フォッコ・ケロマツ", "category": "ポケモン", "asin": "B0GXCSGX8Y", "image": "https://m.media-amazon.com/images/I/815QSbvFUhL._AC_SL1500_.jpg"}, {"name": "30th CELEBRATION カードセット7 モクロー・ニャビー・アシマリ", "category": "ポケモン", "asin": "B0GXCPF84C", "image": "https://m.media-amazon.com/images/I/81-k1x3OTjL._AC_SL1500_.jpg"}, {"name": "30th CELEBRATION カードセット8 サルノリ・ヒバニー・メッソン", "category": "ポケモン", "asin": "B0GXCTRZ8L", "image": "https://m.media-amazon.com/images/I/81NyiyQFiFL._AC_SL1500_.jpg"}, {"name": "30th CELEBRATION カードセット9 ニャオハ・ホゲータ・クワッス", "category": "ポケモン", "asin": "B0GXCT83HB", "image": "https://m.media-amazon.com/images/I/814IEEnKGkL._AC_SL1500_.jpg"}, {"name": "受け継がれる意志 OP-13 BOX", "category": "ワンピース", "asin": "B0FX7X71KK", "image": "https://m.media-amazon.com/images/I/81tO30I8gwL._AC_SL1500_.jpg"}, {"name": "蒼海の七傑 OP-14 BOX", "category": "ワンピース", "asin": "B0FQB2BQHM", "image": "https://m.media-amazon.com/images/I/61dyqw8LzvL._AC_SL1200_.jpg"}, {"name": "神の島の冒険 OP-15 BOX", "category": "ワンピース", "asin": "B0G2VKBZML", "image": "https://m.media-amazon.com/images/I/61EvBG8mJ-L._AC_SL1200_.jpg"}, {"name": "決戦の刻 OP-16 BOX", "category": "ワンピース", "asin": "B0GN5JV7JS", "image": "https://m.media-amazon.com/images/I/61-i71CoRtL._AC_SL1200_.jpg"}, {"name": "世界最強の戦士 OP-17 BOX", "category": "ワンピース", "asin": "B0H43ZX8LK", "image": "https://m.media-amazon.com/images/I/61DEiJm305L._AC_SL1200_.jpg"}, {"name": "神の支配 OP-18 BOX", "category": "ワンピース", "asin": "B0HFVPJF4Q", "image": "https://m.media-amazon.com/images/I/61FmZOBIZlL._AC_SL1200_.jpg"}, {"name": "Heroines Edition EB-03 BOX", "category": "ワンピース", "asin": "B0FJ7Z6RML", "image": "https://m.media-amazon.com/images/I/61X1xcYYFCL._AC_SL1088_.jpg"}, {"name": "Heroines Edition vol.2 EB-05 BOX", "category": "ワンピース", "asin": "B0HB3JQ6P4", "image": "https://m.media-amazon.com/images/I/61UK9XZctYL._AC_SL1089_.jpg"}, {"name": "EAST BLUE EB-06 BOX", "category": "ワンピース", "asin": "B0HMZ9WLVZ", "image": "https://m.media-amazon.com/images/I/61up4wnGycL._AC_SL1061_.jpg"}];
+function renderAmazon(){
+  const groups = [['ポケモン','🎴 ポケモン'],['ワンピース','🏴‍☠️ ワンピース']];
+  document.getElementById('amazonList').innerHTML = groups.map(([cat,label]) => {
+    const arr = AMAZON_ITEMS.filter(x => x.category === cat);
+    return '<h3>' + label + '（' + arr.length + '件）</h3><div class="amazongrid">' + arr.map(x => {
+      const url = 'https://www.amazon.co.jp/dp/' + x.asin + '?tag=mukudori06e-22';
+      return '<div class="amazoncard"><a class="imglink" href="' + url + '" target="_blank" rel="noopener sponsored">' +
+        '<img src="' + x.image + '" alt="' + x.name + '" loading="lazy" onerror="this.style.display=\'none\'"></a>' +
+        '<div class="aname">' + x.name + '</div><div class="acat">Amazon招待抽選・PR</div>' +
+        '<a class="abtn" href="' + url + '" target="_blank" rel="noopener sponsored">招待リクエスト →</a></div>';
+    }).join('') + '</div>';
+  }).join('');
+}
+renderAmazon();
+
 fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
   items = data.items || [];
   if (data.updatedAt) document.getElementById('updatedAt').textContent = '最終更新：' + data.updatedAt;
@@ -866,9 +944,9 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
     REGIONS.map(([name, list]) => {
       const present = list.filter(p => prefs.includes(p));
       if (!present.length) return '';
-      return '<details style="flex:1 1 100%"><summary style="cursor:pointer;font-size:13px;color:var(--text);padding:4px 0">' + name + '（' + present.length + '）</summary>' +
-        '<div class="prefchips" style="margin:6px 0 2px">' +
-        present.map(c => '<button data-pref="' + c + '">' + c + '</button>').join('') + '</div></details>';
+      return '<div class="regionlabel">' + name + '（' + present.length + '）</div>' +
+        present.map(c => '<button data-pref="' + c + '">' + c + '</button>').join('') +
+        (name === 'その他' ? '<a href="#amazonBox" style="align-self:center;font-size:12px;color:var(--blue)">🛒 Amazon抽選（別枠・地域と連動しません）↓</a>' : '');
     }).join('');
   chipsEl.querySelectorAll('[data-pref]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.pref;
@@ -882,7 +960,7 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
   }));
   const savedF = loadFilters();
   if (savedF) {
-    selectedPrefs = new Set((savedF.prefs || []).filter(p => prefs.includes(p)));
+    selectedPrefs = new Set(); // エリア初期値は常に「すべて」（保存済みエリアは復元しない）
     excludedStates = new Set((savedF.excluded || []).filter(id => STATE_FILTERS.some(f => f.id === id)));
     if (savedF.category && cats.includes(savedF.category)) document.getElementById('fCategory').value = savedF.category;
     if (savedF.platform && pfs.includes(savedF.platform)) document.getElementById('fPlatform').value = savedF.platform;
@@ -892,7 +970,6 @@ fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
     });
     stateEl.querySelectorAll('[data-state]').forEach(b => b.classList.toggle('on', excludedStates.has(b.dataset.state)));
     updateFilterSummary();
-    if (filterCount()) document.getElementById('filterBox').open = true;
   }
   render();
   const h = location.hash.replace('#','');
