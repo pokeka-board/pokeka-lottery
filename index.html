@@ -221,6 +221,19 @@ function saveFilters(){
 function loadFilters(){
   try { return JSON.parse(localStorage.getItem(FILTER_KEY) || 'null'); } catch(e) { return null; }
 }
+// 本日締切／48h警告をONにする時は、保存済みエリア等の他フィルタを解除する。
+// （例：千葉県フィルタ保存中に本日締切5件を押してもANDで0件にならないように）
+function clearOtherFilters(){
+  document.getElementById('q').value = '';
+  document.getElementById('fCategory').value = '';
+  document.getElementById('fPlatform').value = '';
+  document.getElementById('fFree').checked = false;
+  selectedPrefs.clear();
+  excludedStates.clear();
+  document.querySelectorAll('[data-pref]').forEach(x => x.classList.toggle('on', !x.dataset.pref));
+  document.querySelectorAll('[data-state]').forEach(x => x.classList.remove('on'));
+  saveFilters();
+}
 const STATE_FILTERS = [
   { id:'shrinkUnknown', label:'シュリンク記載なし', test: it => !it.shrink || it.shrink === '不明' },
   { id:'shrinkNone',    label:'シュリンクなし・テープカット', test: it => it.shrink === '破く' || it.shrink === 'テープカット' },
@@ -481,7 +494,7 @@ function render(){
     alert48El.textContent = alert48Only
       ? '✕ あと48hで締切の未判断 ' + alert48List.length + '件を表示中（解除する）'
       : '⚠ あと48hで締切の未判断：' + alert48List.length + '件 ＞';
-    alert48El.onclick = () => { alert48Only = !alert48Only; if (alert48Only) showView('list'); render(); };
+    alert48El.onclick = () => { alert48Only = !alert48Only; if (alert48Only) { todayOnly = false; clearOtherFilters(); showView('list'); } render(); };
   } else {
     alert48El.style.display = 'none';
     if (alert48Only) alert48Only = false;
@@ -501,7 +514,7 @@ function render(){
     '<button id="todayOnlyBtn" style="margin-top:8px;background:' + (todayOnly ? 'var(--panel2)' : 'var(--accent)') + ';color:' + (todayOnly ? 'var(--text)' : '#1a1206') + ';border:1px solid var(--line);font-weight:700;border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer">' + (todayOnly ? '✕ 本日締切のみ表示中（解除する）' : '本日締切だけ見る') + '</button>';
   document.getElementById('todayOnlyBtn').addEventListener('click', () => {
     todayOnly = !todayOnly;
-    if (todayOnly) showView('list');
+    if (todayOnly) { alert48Only = false; clearOtherFilters(); showView('list'); }
     render();
   });
   document.getElementById('summary').innerHTML =
@@ -524,7 +537,8 @@ function render(){
     if (el) el.scrollIntoView({ behavior:'smooth', inline:'start', block:'nearest' });
   }));
   document.getElementById('list').innerHTML =
-    list.length ? list.map(cardHtml).join('') : '<div class="empty">条件に合う抽選がありません</div>';
+    list.length ? list.map(cardHtml).join('') : '<div class="empty">条件に合う抽選がありません' +
+      ((filterCount() || document.getElementById('q').value.trim()) ? '（絞り込み・検索を解除すると表示される場合があります）' : '') + '</div>';
   const groups = {};
   list.forEach(it => { const k = productKey(it); (groups[k] = groups[k] || []).push(it); });
   document.getElementById('group').innerHTML = Object.entries(groups)
