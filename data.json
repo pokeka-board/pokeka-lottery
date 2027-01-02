@@ -9146,6 +9146,31 @@
    "notes": "公式未確認（自動収集・要確認）。締切・条件は応募前に各店で最終確認を。",
    "checkedAt": "2027-01-02",
    "_candidate_id": "cand-20270102-013"
+  },
+  {
+   "id": "lp-20270102-108",
+   "store": "ハレツー通販（株式会社晴れる屋）",
+   "title": "ニンジャスピナー 抽選",
+   "category": "ポケモン",
+   "price": "6,000円",
+   "deadlineAt": "2027-01-06T15:00+09:00",
+   "periodText": "〜2027-01-06 15:00",
+   "prefecture": "オンライン",
+   "shrink": "あり",
+   "eligibility": "晴れる屋2 LINE会員登録・LivePocketアカウント必須",
+   "eligibilityDetail": "晴れる屋2 LINE会員登録・LivePocketアカウント必須、1人1回まで",
+   "receiveMethod": "配送（郵送可）",
+   "purchasePeriod": "2027-01-12〜2027-01-15 15:00",
+   "announceDate": "2027-01-12予定",
+   "applyMethod": "LivePocketで抽選申込",
+   "applyUrl": "https://livepocket.jp/e/k--mj",
+   "platform": "LivePocket",
+   "sourceUrl": "https://livepocket.jp/e/k--mj",
+   "box": "不明",
+   "checkedAt": "2027-01-02",
+   "code": "不明",
+   "notes": "別途送料。締切・条件は応募前に各店で最終確認を。",
+   "periperi": "不明"
   }
  ],
  "updatedAt": "2027-01-02T20:25:19.681472+09:00"
