@@ -415,7 +415,7 @@ function filtered(){
     if (q && !((it.store + ' ' + it.title).includes(q))) return false;
     if (cat && it.category !== cat) return false;
     if (pf && it.platform !== pf) return false;
-    if (selectedPrefs.size && !selectedPrefs.has(it.prefecture)) return false;
+    if (selectedPrefs.size && !selectedPrefs.has(it.prefecture) && !(it.prefecture === '複数地域' && [...selectedPrefs].some(pr => (it.notes || '').includes(pr)))) return false;
     if (STATE_FILTERS.some(f => excludedStates.has(f.id) && f.test(it))) return false;
     if (free && it.eligibility !== '条件なし') return false;
     if (today) { const info = dlInfo(it); if (!(dl && info.cls === 'today')) return false; }
