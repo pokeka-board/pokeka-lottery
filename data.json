@@ -9342,6 +9342,31 @@
    "applyUrl": "https://mrmax.jp/special-campaign/843",
    "platform": "公式サイト",
    "sourceUrl": "https://mrmax.jp/special-campaign/843"
+  },
+  {
+   "id": "dmm-20270102-001",
+   "store": "DMMマイカ",
+   "title": "【新春抽選販売】30th CELEBRATION BOX 定価抽選販売",
+   "category": "ポケモン",
+   "price": "7,200円",
+   "deadlineAt": "2027-01-07T23:59+09:00",
+   "periodText": "2027-01-01 12:00〜2027-01-07 23:59",
+   "prefecture": "オンライン",
+   "shrink": "あり",
+   "eligibility": "会員必須",
+   "eligibilityDetail": "会員必須",
+   "receiveMethod": "配送（郵送可）",
+   "purchasePeriod": "2027-01-08以降順次発送",
+   "announceDate": "2027-01-08以降順次",
+   "applyMethod": "DMMマイカで抽選申込",
+   "applyUrl": "https://myca.dmm.com/",
+   "platform": "DMMマイカ",
+   "sourceUrl": "https://myca.dmm.com/",
+   "box": "不明",
+   "checkedAt": "2027-01-02",
+   "code": "不明",
+   "notes": "別途送料。締切・条件は応募前に各店で最終確認を。",
+   "periperi": "不明"
   }
  ],
  "updatedAt": "2027-01-02T07:26:18.776299+09:00"
